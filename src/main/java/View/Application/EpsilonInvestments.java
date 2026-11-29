@@ -20,8 +20,7 @@ public class EpsilonInvestments {
     final private int width = 1200;
     final private int height = 800;
 
-    public void start()
-    {
+    public void start() {
         // JFrame
         JFrame myFrame = new JFrame();
         myFrame.setLayout(null);

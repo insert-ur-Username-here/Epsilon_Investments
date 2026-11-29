@@ -1,4 +1,5 @@
 package ApplicationBusinessRules.OutputData;
+
 import Entities.CompanyNews;
 
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ public class CompanyNewsCollection {
         CollectionOfCompanyNews = new ArrayList<>();
         fetchJSONData(data);
     }
+
     // Fetches the data from the api JSON response and populates the Array CollectionOfCompanyNews
     private void fetchJSONData(String data) {
         if (data == null || data.isBlank()) {
@@ -74,6 +76,7 @@ public class CompanyNewsCollection {
     public ArrayList<CompanyNews> getCollectionOfCompanyNews() {
         return CollectionOfCompanyNews;
     }
+
     public String getCompanyName() {
         return CompanyName;
     }

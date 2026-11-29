@@ -15,7 +15,8 @@ the same way. All results come from the same series, so they stay aligned with i
 
 public final class IndicatorRunner {
 
-    private IndicatorRunner() {}   // static helper only
+    private IndicatorRunner() {
+    }   // static helper only
 
     public static List<IndicatorSeries> run(List<Indicator> indicators, CandleSeries candles) {
         if (indicators == null) {

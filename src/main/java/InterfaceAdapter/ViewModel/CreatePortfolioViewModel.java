@@ -18,9 +18,7 @@ public class CreatePortfolioViewModel {
     private BigDecimal portfolioValue;
 
     // Property change listener
-    public void addPropertyChangeListener(
-            PropertyChangeListener listener
-    ) {
+    public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
     }
 

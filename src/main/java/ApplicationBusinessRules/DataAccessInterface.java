@@ -8,7 +8,10 @@ import java.util.UUID;
 
 public interface DataAccessInterface {
     void save(Portfolio portfolio);
+
     void delete(UUID portfolioUUID);
+
     Optional<Portfolio> findById(UUID portfolioId);
+
     List<Portfolio> findAll();
 }

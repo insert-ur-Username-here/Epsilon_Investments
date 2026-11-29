@@ -1,6 +1,8 @@
 package ApplicationBusinessRules.DeletePortfolio;
+
 import ApplicationBusinessRules.DataAccessInterface;
 import Entities.Portfolio;
+
 import java.util.Objects;
 import java.util.Optional;
 
@@ -12,8 +14,7 @@ public class DeletePortfolioInteractor implements DeletePortfolioInputBoundary {
     // Constructor
     public DeletePortfolioInteractor(
             DataAccessInterface dataAccessInterface,
-            DeletePortfolioOutputBoundary outputBoundary)
-    {
+            DeletePortfolioOutputBoundary outputBoundary) {
         this.dataAccessInterface = Objects.requireNonNull(dataAccessInterface,
                 "Portfolio repository cannot be null.");
 

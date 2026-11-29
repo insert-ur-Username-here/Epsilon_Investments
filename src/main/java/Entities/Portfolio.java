@@ -25,12 +25,15 @@ public class Portfolio {
         // This is for empty portfolio initialization
         this("New Portfolio", BigDecimal.ZERO);
     }
+
     public Portfolio(String portfolioName) {
         this(portfolioName, BigDecimal.ZERO);
     }
+
     public Portfolio(BigDecimal initialCash) {
         this("New Portfolio", initialCash);
     }
+
     public Portfolio(String portfolioName, BigDecimal initialCash) {
         // Setting both name and initial cash
         if (portfolioName == null || portfolioName.isBlank()) {
@@ -133,8 +136,10 @@ public class Portfolio {
         Return the number of stocks of a current company
          */
         int i = 0;
-        for (Order order: this.orders) {
-            if (Objects.equals(order.getCompany(), company.toLowerCase(Locale.ROOT))) {i += order.getFilledQuantity();}
+        for (Order order : this.orders) {
+            if (Objects.equals(order.getCompany(), company.toLowerCase(Locale.ROOT))) {
+                i += order.getFilledQuantity();
+            }
         }
         return i;
     }
@@ -293,7 +298,7 @@ public class Portfolio {
         /*
         Return complete order history
         */
-        return this.orders.toString(); 
+        return this.orders.toString();
     }
 
 
@@ -332,7 +337,9 @@ public class Portfolio {
         /*
         Return lastest snapshot of portfolio
         */
-        if (dailySnapshots.isEmpty()) {return Optional.empty();}
+        if (dailySnapshots.isEmpty()) {
+            return Optional.empty();
+        }
         return Optional.of(dailySnapshots.lastEntry().getValue());
     }
 
@@ -375,15 +382,21 @@ public class Portfolio {
     // Object methods
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {return true;}
-        if (!(obj instanceof Portfolio)) {return false;}
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Portfolio)) {
+            return false;
+        }
 
         Portfolio other = (Portfolio) obj;
         return portfolioId.equals(other.portfolioId);
     }
 
     @Override
-    public int hashCode() {return portfolioId.hashCode();}
+    public int hashCode() {
+        return portfolioId.hashCode();
+    }
 
     @Override
     public String toString() {

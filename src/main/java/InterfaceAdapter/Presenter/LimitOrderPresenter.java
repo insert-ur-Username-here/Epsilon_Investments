@@ -8,8 +8,7 @@ public class LimitOrderPresenter implements LimitOrderOutputBoundary {
 
     private final OrderViewModel viewModel;
 
-    public LimitOrderPresenter(OrderViewModel viewModel)
-    {
+    public LimitOrderPresenter(OrderViewModel viewModel) {
         this.viewModel = viewModel;
     }
 
@@ -35,8 +34,7 @@ public class LimitOrderPresenter implements LimitOrderOutputBoundary {
     }
 
     @Override
-    public void failView(LimitOrderOutputData outputData)
-    {
+    public void failView(LimitOrderOutputData outputData) {
         viewModel.setSuccess(false);
 
         viewModel.setDetailsText("The order could not be completed.");

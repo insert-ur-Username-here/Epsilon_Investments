@@ -1,6 +1,8 @@
 package ApplicationBusinessRules.CreatePortfolio;
+
 import ApplicationBusinessRules.DataAccessInterface;
 import Entities.Portfolio;
+
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -64,8 +66,7 @@ public class CreatePortfolioInteractor implements CreatePortfolioInputBoundary {
                     portfolioName,
                     initialCash
             );
-        }
-        catch (IllegalArgumentException exception) {
+        } catch (IllegalArgumentException exception) {
             outputBoundary.prepareFailView(
                     exception.getMessage()
             );

@@ -13,9 +13,13 @@ Notes for implementations:
 
 public interface Indicator {
 
-    /** Display name including its parameters, e.g. "SMA(20)". Never blank. */
+    /**
+     * Display name including its parameters, e.g. "SMA(20)". Never blank.
+     */
     String name();
 
-    /** Computes this indicator over the given candles. */
+    /**
+     * Computes this indicator over the given candles.
+     */
     IndicatorSeries calculate(CandleSeries candles);
 }

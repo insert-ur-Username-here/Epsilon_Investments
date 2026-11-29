@@ -36,18 +36,23 @@ public final class PortfolioSnapshot {
     public LocalDateTime getCapturedAt() {
         return this.capturedAt;
     }
+
     public BigDecimal getCashBalance() {
         return this.cashBalance;
     }
+
     public BigDecimal getPositionsMarketValue() {
         return this.positionsMarketValue;
     }
+
     public BigDecimal getPortfolioValue() {
         return this.portfolioValue;
     }
+
     public BigDecimal getNetExternalCashFlow() {
         return this.netExternalCashFlow;
     }
+
     public BigDecimal getTotalExternalCashFlow() {
         // Same-period external net contribution.
         return this.netExternalCashFlow;

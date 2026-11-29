@@ -18,9 +18,7 @@ import java.util.List;
 
 public class SearcherView extends JPanel implements PropertyChangeListener {
 
-    private static final String[] MARKET_CATEGORIES = {
-            "General", "Forex", "Crypto", "Merger"
-    };
+    private static final String[] MARKET_CATEGORIES = {"General", "Forex", "Crypto", "Merger"};
 
     private final SearcherViewModel viewModel;
     private final SearcherController controller;
@@ -28,8 +26,7 @@ public class SearcherView extends JPanel implements PropertyChangeListener {
     private final JTextField companySearchField = new JTextField(18);
     private final JButton companySearchButton = new JButton("Search");
 
-    private final JComboBox<String> marketCategoryDropdown =
-            new JComboBox<>(MARKET_CATEGORIES);
+    private final JComboBox<String> marketCategoryDropdown = new JComboBox<>(MARKET_CATEGORIES);
     private final JButton marketNewsButton = new JButton("Search");
 
     private final JLabel statusHeaderLabel = new JLabel("Enter a company or pick a market category to search for.");
@@ -102,11 +99,7 @@ public class SearcherView extends JPanel implements PropertyChangeListener {
                 resultsListPanel.add(createMessageLabel("No company news found."));
             } else {
                 for (CompanyNews news : items) {
-                    resultsListPanel.add(createExpandableArticleItem(
-                            safeText(news.getHeadline()),
-                            safeText(news.getSummary()),
-                            safeText(news.getURL())
-                    ));
+                    resultsListPanel.add(createExpandableArticleItem(safeText(news.getHeadline()), safeText(news.getSummary()), safeText(news.getURL())));
                 }
             }
         } else if ("MARKET".equals(mode)) {
@@ -116,11 +109,7 @@ public class SearcherView extends JPanel implements PropertyChangeListener {
                 resultsListPanel.add(createMessageLabel("No market news found."));
             } else {
                 for (MarketNews news : items) {
-                    resultsListPanel.add(createExpandableArticleItem(
-                            safeText(news.getHeadline()),
-                            safeText(news.getSummary()),
-                            safeText(news.getURL())
-                    ));
+                    resultsListPanel.add(createExpandableArticleItem(safeText(news.getHeadline()), safeText(news.getSummary()), safeText(news.getURL())));
                 }
             }
         }

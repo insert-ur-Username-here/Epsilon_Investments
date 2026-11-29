@@ -45,8 +45,7 @@ public class MarketNewsCollection {
             String modifiedSummary;
             if (summary == null || summary.isBlank()) {
                 modifiedSummary = "No summary available";
-            }
-            else {
+            } else {
                 modifiedSummary = summary;
             }
 

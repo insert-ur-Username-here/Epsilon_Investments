@@ -19,12 +19,15 @@ public class MarketNews {
     public String getCategory() {
         return this.Category;
     }
+
     public String getHeadline() {
         return this.headline;
     }
+
     public String getSummary() {
         return this.summary;
     }
+
     public String getURL() {
         return this.URL;
     }
@@ -33,16 +36,18 @@ public class MarketNews {
     public void setCategory(String Category) {
         this.Category = Category;
     }
+
     public void setHeadline(String headline) {
         this.headline = headline;
     }
+
     public void setSummary(String summary) {
         this.summary = summary;
     }
+
     public void setURL(String URL) {
         this.URL = URL;
     }
-
 
 
 }

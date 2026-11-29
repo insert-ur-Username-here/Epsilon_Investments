@@ -9,13 +9,11 @@ public class MarketOrderController {
 
     private MarketOrderInputBoundary useCase;
 
-    public MarketOrderController(MarketOrderInputBoundary useCase)
-    {
+    public MarketOrderController(MarketOrderInputBoundary useCase) {
         this.useCase = useCase;
     }
 
-    public void onMarketOrderClick(String company, String buyOrSell, int quantity)
-    {
+    public void onMarketOrderClick(String company, String buyOrSell, int quantity) {
         MarketOrderInputData inputData = new MarketOrderInputData(company, buyOrSell.toUpperCase(), quantity);
         useCase.execute(inputData);
     }

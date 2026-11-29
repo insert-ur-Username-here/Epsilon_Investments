@@ -6,10 +6,9 @@ public class StringInput {
 
     public StringInput(String input) {
         String trimmed = input.trim();
-        if(trimmed.matches("\\d+")) { // if the string is just numbers
+        if (trimmed.matches("\\d+")) { // if the string is just numbers
             this.input = "";
-        }
-        else {
+        } else {
             this.input = trimmed;
         }
     }

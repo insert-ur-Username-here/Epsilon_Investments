@@ -3,6 +3,7 @@ package ApplicationBusinessRules.ComparePortfolio;
 import Entities.Portfolio;
 import Entities.PortfolioSnapshot;
 import ApplicationBusinessRules.DataAccessInterface;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.LocalDate;
@@ -278,10 +279,9 @@ public class ComparePortfolioInteractor implements ComparePortfolioInputBoundary
         for (Map<LocalDate, BigDecimal> returns : portfolioReturns.values()) {
             if (commonDates == null) {
                 commonDates = new TreeSet<>(returns.keySet());
-            }
-            else if (!commonDates.equals(returns.keySet())) {
+            } else if (!commonDates.equals(returns.keySet())) {
                 throw new IllegalArgumentException("Portfolios must have matching snapshot dates "
-                                + "for a fair comparison."
+                        + "for a fair comparison."
                 );
             }
         }
