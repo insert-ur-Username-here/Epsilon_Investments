@@ -6,23 +6,29 @@ import ApplicationBusinessRules.InputBoundary.LoadChartInputBoundary;
 import ApplicationBusinessRules.InputBoundary.LoadChartInputData;
 import ApplicationBusinessRules.OutputBoundary.LoadChartOutputBoundary;
 import ApplicationBusinessRules.OutputBoundary.LoadChartOutputData;
+import ApplicationBusinessRules.DataAccessInterface.PositionGateway;
 import Entities.CandleSeries;
 import Entities.Indicator;
 import Entities.Quote;
 import Entities.TimeFrame;
+import Entities.Position;
+
 import java.util.List;
 
 public class LoadChart implements LoadChartInputBoundary {
     private final MarketDataGateway market;
     private final ChartSessionRepository sessions;
     private final LoadChartOutputBoundary presenter;
+    private final PositionGateway positionGateway;
 
     public LoadChart(MarketDataGateway market,
                      ChartSessionRepository sessions,
-                     LoadChartOutputBoundary presenter) {
+                     LoadChartOutputBoundary presenter,
+                     PositionGateway positionGateway) {
         this.market = market;
         this.sessions = sessions;
         this.presenter = presenter;
+        this.positionGateway = positionGateway;
     }
 
     @Override
@@ -67,12 +73,25 @@ public class LoadChart implements LoadChartInputBoundary {
             // Save only after everything succeeded
             sessions.save(new ActiveChart(session, count, indicators));
 
+            List<Position> positions = loadPositions(symbol);
+
             CandleSeries snapshot = session.snapshot();
             presenter.prepareSuccessView(new LoadChartOutputData(
                     tf, snapshot, session.getQuote(),
-                    IndicatorRunner.run(indicators, snapshot)));
+                    IndicatorRunner.run(indicators, snapshot), positions));
         } catch (MarketDataException | IllegalArgumentException e) {
             presenter.prepareFailView(e.getMessage());
+        }
+
+    }
+
+    /** Positions are an overlay, so we need to account for errors. */
+    private List<Position> loadPositions(String symbol) {
+        try {
+            List<Position> positions = positionGateway.getPositions(symbol);
+            return positions == null ? List.of() : positions;
+        } catch (RuntimeException e) {
+            return List.of();
         }
     }
 }
