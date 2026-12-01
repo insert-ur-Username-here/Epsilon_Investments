@@ -5,7 +5,7 @@ public enum TimeFrame {
     ONE_MINUTE("1 Minute", 60),
     FIVE_MINUTES("5 Minutes", 300),
     FIFTEEN_MINUTES("15 Minutes", 900),
-    ONE_HOUR("1 Hour", 36000),
+    ONE_HOUR("1 Hour", 3600),
     ONE_DAY("1 Day", 86400),
     ONE_WEEK("1 Week", 604800);
 
@@ -17,21 +17,26 @@ public enum TimeFrame {
         this.seconds = seconds;
     }
 
-    /** Length of one candle, in seconds. */
+    /**
+     * Length of one candle, in seconds.
+     */
     public long getSeconds() {
         return seconds;
     }
 
-    /** Length of the candle, as a String. */
+    /**
+     * Length of the candle, as a String.
+     */
     public String getDisplayName() {
         return displayName;
     }
 
-    /** Controls how the value appears in a JComboBox or when printed. */
+    /**
+     * Controls how the value appears in a JComboBox or when printed.
+     */
     @Override
     public String toString() {
         return displayName;
     }
-
 
 }

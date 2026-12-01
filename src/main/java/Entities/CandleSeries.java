@@ -45,16 +45,35 @@ public final class CandleSeries {
         this.candles = Collections.unmodifiableList(copy);
     }
 
-    /** Getters */
-    public String getSymbol() { return symbol; }
-    public TimeFrame getTimeframe() { return timeframe; }
+    /**
+     * Getters
+     */
+    public String getSymbol() {
+        return symbol;
+    }
 
-    /** Read-only view; modifying it throws UnsupportedOperationException. */
-    public List<Candle> getCandles() { return candles; }
+    public TimeFrame getTimeFrame() {
+        return timeframe;
+    }
 
-    public int size() { return candles.size(); }
-    public boolean isEmpty() { return candles.isEmpty(); }
-    public Candle get(int index) { return candles.get(index); }
+    /**
+     * Read-only view; modifying it throws UnsupportedOperationException.
+     */
+    public List<Candle> getCandles() {
+        return candles;
+    }
+
+    public int size() {
+        return candles.size();
+    }
+
+    public boolean isEmpty() {
+        return candles.isEmpty();
+    }
+
+    public Candle get(int index) {
+        return candles.get(index);
+    }
 
     public Candle latest() {
         if (candles.isEmpty()) {
@@ -63,7 +82,9 @@ public final class CandleSeries {
         return candles.get(candles.size() - 1);
     }
 
-    /** A new series containing only the most recent n candles. */
+    /**
+     * A new series containing only the most recent n candles.
+     */
     public CandleSeries lastN(int n) {
         if (n < 0) throw new IllegalArgumentException("n must be >= 0");
         if (n >= candles.size()) return this;   // already small enough; safe to share since immutable
@@ -71,7 +92,9 @@ public final class CandleSeries {
                 candles.subList(candles.size() - n, candles.size()));
     }
 
-    /** A new series with the candle added at the end. It must be newer than the current last candle. */
+    /**
+     * A new series with the candle added at the end. It must be newer than the current last candle.
+     */
     public CandleSeries append(Candle candle) {
         if (candle == null) {
             throw new IllegalArgumentException("Candle is required");
@@ -82,7 +105,9 @@ public final class CandleSeries {
         return new CandleSeries(symbol, timeframe, next);   // constructor re-checks the ordering
     }
 
-    /** A new series without the last candle. */
+    /**
+     * A new series without the last candle.
+     */
     public CandleSeries withoutLast() {
         if (candles.isEmpty()) {
             throw new IllegalStateException("No candles for " + symbol);

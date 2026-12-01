@@ -26,27 +26,38 @@ public final class Candle {
             throw new IllegalArgumentException("Volume cannot be negative");
         }
 
-        this.timestamp = timestamp; this.volume = volume;
+        this.timestamp = timestamp;
+        this.volume = volume;
 
-        this.open = open; this.high = high; this.low = low; this.close = close;
+        this.open = open;
+        this.high = high;
+        this.low = low;
+        this.close = close;
     }
 
-    /** Getters */
+    /**
+     * Getters
+     */
     public long getTimestamp() {
         return timestamp;
     }
+
     public long getVolume() {
         return volume;
     }
+
     public double getOpen() {
         return open;
     }
+
     public double getClose() {
         return close;
     }
+
     public double getHigh() {
         return high;
     }
+
     public double getLow() {
         return low;
     }

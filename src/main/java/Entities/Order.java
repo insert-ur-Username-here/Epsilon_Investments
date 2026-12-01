@@ -1,5 +1,7 @@
 package Entities;
 
+import java.math.BigDecimal;
+
 /*
 An instruction to trade, if orders aren't fulfilled it'll wait until it is fulfilled
 Has orderID, whether it's buy/sell order, type of order (mkt, limit, stop, etc), how long it remains valid, whether it
@@ -7,15 +9,17 @@ opens or closes position, qty requested, max purchase or min sell prices, stoppr
 already executed, average execution price, current order state, created time
 
  */
-public class Order {
 public abstract class Order {
 
     private String company;       // Company Code
     private String buyOrSell;     // "BUY" or "SELL"
     private int quantity;         // how many shares the order wants
     private int filledQuantity;   // how many shares have traded so far
+    private BigDecimal price;     // the price the order can execute at
 
-    public Order(String company, String buyOrSell, int quantity) {
+    // The Order class
+
+    public Order(String company, String buyOrSell, int quantity, BigDecimal price) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("Quantity must be positive");
         }
@@ -27,10 +31,11 @@ public abstract class Order {
         this.buyOrSell = buyOrSell;
         this.quantity = quantity;
         this.filledQuantity = 0;
+        this.price = price;
     }
 
     // Each order has a difference execution
-    public abstract boolean canExecuteAt(double marketPrice);
+    public abstract boolean canExecuteAt(BigDecimal marketPrice);
 
     // Record which shares have been traded
     public void fill(int amount) {
@@ -56,24 +61,24 @@ public abstract class Order {
     }
 
     // Getters
-    public String getCompany()
-    {
+    public String getCompany() {
         return company;
     }
 
-    public String getBuyOrSell()
-    {
+    public String getBuyOrSell() {
         return buyOrSell;
     }
 
-    public int getQuantity()
-    {
+    public int getQuantity() {
         return quantity;
     }
 
-    public int getFilledQuantity()
-    {
+    public int getFilledQuantity() {
         return filledQuantity;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
     }
 
     public String toString() {
