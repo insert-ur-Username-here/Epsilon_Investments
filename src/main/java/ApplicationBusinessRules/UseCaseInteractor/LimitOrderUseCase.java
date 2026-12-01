@@ -6,7 +6,7 @@ import ApplicationBusinessRules.OutputBoundary.LimitOrderOutputBoundary;
 import ApplicationBusinessRules.OutputData.LimitOrderOutputData;
 import Entities.LimitOrder;
 import Entities.Portfolio;
-import ApplicationBusinessRules.PortfolioDataAccessInterface.PortfolioDataAccessInterface;
+import ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface;
 
 import java.math.BigDecimal;
 
