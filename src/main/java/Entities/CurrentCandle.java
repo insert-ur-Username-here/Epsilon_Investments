@@ -17,7 +17,9 @@ public final class CurrentCandle {
     private long volume;
     private long lastTradeTime;        // time of the trade that set `close`
 
-    /** Start a fresh candle whose first price is `price`. Volume starts at 0. */
+    /**
+     * Start a fresh candle whose first price is `price`. Volume starts at 0.
+     */
     public CurrentCandle(String symbol, TimeFrame timeframe, long startTime, double price) {
         this(symbol, timeframe, startTime, price, price, price, price, 0, startTime);
     }
@@ -50,19 +52,25 @@ public final class CurrentCandle {
         this.lastTradeTime = lastTradeTime;
     }
 
-    /** Resume a partially formed candle fetched from the API, keeping its real OHLC and volume. */
+    /**
+     * Resume a partially formed candle fetched from the API, keeping its real OHLC and volume.
+     */
     public static CurrentCandle from(String symbol, TimeFrame timeframe, Candle c) {
         return new CurrentCandle(symbol, timeframe, c.getTimestamp(),
                 c.getOpen(), c.getHigh(), c.getLow(), c.getClose(),
                 c.getVolume(), c.getTimestamp());
     }
 
-    /** True if the timestamp falls inside this candle's interval [start, start + length). */
+    /**
+     * True if the timestamp falls inside this candle's interval [start, start + length).
+     */
     public boolean covers(long timestamp) {
         return timestamp >= startTime && timestamp < getEndTime();
     }
 
-    /** Fold a trade into this candle. The caller should check covers() first. */
+    /**
+     * Fold a trade into this candle. The caller should check covers() first.
+     */
     public void update(Trade trade) {
         if (!symbol.equals(trade.getSymbol())) {
             throw new IllegalArgumentException("Trade is for a different symbol");
@@ -84,7 +92,9 @@ public final class CurrentCandle {
         }
     }
 
-    /** The next candle, on the interval boundary that contains this trade. Does not apply the trade. */
+    /**
+     * The next candle, on the interval boundary that contains this trade. Does not apply the trade.
+     */
     public CurrentCandle rollOver(Trade trade) {
         long length = timeframe.getSeconds();
         long steps = (trade.getTimestamp() - startTime) / length;
@@ -94,14 +104,29 @@ public final class CurrentCandle {
         return new CurrentCandle(symbol, timeframe, startTime + steps * length, trade.getPrice());
     }
 
-    /** An immutable snapshot, safe to hand to the view or append to a CandleSeries. */
+    /**
+     * An immutable snapshot, safe to hand to the view or append to a CandleSeries.
+     */
     public Candle toCandle() {
         return new Candle(startTime, open, high, low, close, volume);
     }
 
-    /** Getters */
-    public String getSymbol()       { return symbol; }
-    public TimeFrame getTimeFrame() { return timeframe; }
-    public long getStartTime()      { return startTime; }
-    public long getEndTime()        { return startTime + timeframe.getSeconds(); }
+    /**
+     * Getters
+     */
+    public String getSymbol() {
+        return symbol;
+    }
+
+    public TimeFrame getTimeFrame() {
+        return timeframe;
+    }
+
+    public long getStartTime() {
+        return startTime;
+    }
+
+    public long getEndTime() {
+        return startTime + timeframe.getSeconds();
+    }
 }

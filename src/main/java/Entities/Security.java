@@ -17,9 +17,16 @@ public final class Security {
         this.name = (name == null || name.isBlank()) ? this.symbol : name.trim();
     }
 
-    /** Getters */
-    public String getSymbol() { return symbol; }
-    public String getName()   { return name; }
+    /**
+     * Getters
+     */
+    public String getSymbol() {
+        return symbol;
+    }
+
+    public String getName() {
+        return name;
+    }
 
     @Override
     public boolean equals(Object o) {

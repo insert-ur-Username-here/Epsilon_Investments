@@ -36,19 +36,36 @@ public final class ActiveChart {
         this.indicators = List.copyOf(indicators);   // immutable copy (Java 10+)
     }
 
-    public LiveChartSession getSession() { return session; }
-    public int getCandleCount() { return candleCount; }
-    public List<Indicator> getIndicators() { return indicators; }
+    public LiveChartSession getSession() {
+        return session;
+    }
 
-    public String getSymbol() { return session.getSymbol(); }
-    public TimeFrame getTimeFrame() { return session.getTimeFrame(); }
+    public int getCandleCount() {
+        return candleCount;
+    }
 
-    /** Same chart settings, new session (used when the timeframe changes). */
+    public List<Indicator> getIndicators() {
+        return indicators;
+    }
+
+    public String getSymbol() {
+        return session.getSymbol();
+    }
+
+    public TimeFrame getTimeFrame() {
+        return session.getTimeFrame();
+    }
+
+    /**
+     * Same chart settings, new session (used when the timeframe changes).
+     */
     public ActiveChart withSession(LiveChartSession newSession) {
         return new ActiveChart(newSession, candleCount, indicators);
     }
 
-    /** Same session, different indicators. */
+    /**
+     * Same session, different indicators.
+     */
     public ActiveChart withIndicators(List<Indicator> newIndicators) {
         return new ActiveChart(session, candleCount, newIndicators);
     }
