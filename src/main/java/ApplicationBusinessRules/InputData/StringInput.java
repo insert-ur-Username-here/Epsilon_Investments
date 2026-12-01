@@ -1,4 +1,4 @@
-package ApplicationBusinessRules.InputBoundary;
+package ApplicationBusinessRules.InputData;
 
 public class StringInput {
 

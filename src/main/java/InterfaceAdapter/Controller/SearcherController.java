@@ -1,6 +1,6 @@
 package InterfaceAdapter.Controller;
 
-import ApplicationBusinessRules.InputBoundary.StringInput;
+import ApplicationBusinessRules.InputData.StringInput;
 import ApplicationBusinessRules.UseCaseInteractor.SearcherInteractor;
 
 public class SearcherController {

@@ -1,6 +1,6 @@
 package ApplicationBusinessRules.UseCaseInteractor;
 
-import ApplicationBusinessRules.InputBoundary.StringInput;
+import ApplicationBusinessRules.InputData.StringInput;
 import ApplicationBusinessRules.OutputData.CompanyNewsCollection;
 import ApplicationBusinessRules.OutputData.MarketNewsCollection;
 import ApplicationBusinessRules.OutputBoundary.SearcherOutputBoundary;
