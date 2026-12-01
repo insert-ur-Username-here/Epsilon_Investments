@@ -6,8 +6,8 @@ import ApplicationBusinessRules.OutputBoundary.MarketOrderOutputBoundary;
 import ApplicationBusinessRules.OutputData.MarketOrderOutputData;
 import Entities.MarketOrder;
 import Entities.Portfolio;
-import ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface;
-import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
+import ApplicationBusinessRules.PortfolioDataAccessInterface.PortfolioDataAccessInterface;
+import ApplicationBusinessRules.PortfolioDataAccessInterface.StockDataAccessInterface;
 
 import java.math.BigDecimal;
 

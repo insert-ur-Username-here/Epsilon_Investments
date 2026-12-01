@@ -1,6 +1,6 @@
 package ApplicationBusinessRules.CreatePortfolio;
 
-import ApplicationBusinessRules.DataAccessInterface;
+import ApplicationBusinessRules.PortfolioDataAccessInterface;
 import Entities.Portfolio;
 
 import java.math.BigDecimal;
@@ -8,16 +8,16 @@ import java.util.Objects;
 
 public class CreatePortfolioInteractor implements CreatePortfolioInputBoundary {
 
-    private final DataAccessInterface dataAccessInterface;
+    private final PortfolioDataAccessInterface portfolioDataAccessInterface;
     private final CreatePortfolioOutputBoundary outputBoundary;
 
     // Constructor
     public CreatePortfolioInteractor(
-            DataAccessInterface dataAccessInterface,
+            PortfolioDataAccessInterface portfolioDataAccessInterface,
             CreatePortfolioOutputBoundary outputBoundary
     ) {
-        this.dataAccessInterface = Objects.requireNonNull(
-                dataAccessInterface,
+        this.portfolioDataAccessInterface = Objects.requireNonNull(
+                portfolioDataAccessInterface,
                 "Portfolio repository cannot be null."
         );
         this.outputBoundary = Objects.requireNonNull(
@@ -73,7 +73,7 @@ public class CreatePortfolioInteractor implements CreatePortfolioInputBoundary {
             return;
         }
 
-        dataAccessInterface.save(portfolio);
+        portfolioDataAccessInterface.save(portfolio);
 
         // Prepare output data
         CreatePortfolioOutputData outputData =

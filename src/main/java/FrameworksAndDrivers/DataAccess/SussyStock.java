@@ -1,6 +1,6 @@
 package FrameworksAndDrivers.DataAccess;
 
-import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
+import ApplicationBusinessRules.PortfolioDataAccessInterface.StockDataAccessInterface;
 
 import java.math.BigDecimal;
 

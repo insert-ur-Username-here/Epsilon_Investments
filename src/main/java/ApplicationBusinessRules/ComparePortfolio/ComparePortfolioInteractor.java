@@ -2,7 +2,7 @@ package ApplicationBusinessRules.ComparePortfolio;
 
 import Entities.Portfolio;
 import Entities.PortfolioSnapshot;
-import ApplicationBusinessRules.DataAccessInterface;
+import ApplicationBusinessRules.PortfolioDataAccessInterface;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -14,18 +14,18 @@ public class ComparePortfolioInteractor implements ComparePortfolioInputBoundary
     private static final BigDecimal ZERO = BigDecimal.ZERO;
     private static final BigDecimal ONE = BigDecimal.ONE;
     private static final int TRADING_DAYS_PER_YEAR = 252; // Approximately 252 trading days in a year
-    private final DataAccessInterface DataAccessInterface;
+    private final PortfolioDataAccessInterface PortfolioDataAccessInterface;
     private final PerformanceDataGateway performanceDataGateway;
     private final ComparePortfolioOutputBoundary outputBoundary;
 
     // Constructor
     public ComparePortfolioInteractor(
-            DataAccessInterface DataAccessInterface,
+            PortfolioDataAccessInterface PortfolioDataAccessInterface,
             PerformanceDataGateway performanceDataGateway,
             ComparePortfolioOutputBoundary outputBoundary
     ) {
-        this.DataAccessInterface = Objects.requireNonNull(
-                DataAccessInterface
+        this.PortfolioDataAccessInterface = Objects.requireNonNull(
+                PortfolioDataAccessInterface
         );
 
         this.performanceDataGateway = Objects.requireNonNull(
@@ -74,7 +74,7 @@ public class ComparePortfolioInteractor implements ComparePortfolioInputBoundary
                             "Portfolio ID cannot be null."
                     );
                 }
-                Portfolio portfolio = DataAccessInterface
+                Portfolio portfolio = PortfolioDataAccessInterface
                         .findById(portfolioId)
                         .orElseThrow(() -> new IllegalArgumentException(
                                 "Portfolio not found: " + portfolioId

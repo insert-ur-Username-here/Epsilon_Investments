@@ -1,7 +1,7 @@
 package FrameworksAndDrivers.DataAccess;
 
 import Entities.Portfolio;
-import ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface;
+import ApplicationBusinessRules.PortfolioDataAccessInterface.PortfolioDataAccessInterface;
 
 import java.math.BigDecimal;
 

@@ -1,6 +1,6 @@
 package ApplicationBusinessRules.DeletePortfolio;
 
-import ApplicationBusinessRules.DataAccessInterface;
+import ApplicationBusinessRules.PortfolioDataAccessInterface;
 import Entities.Portfolio;
 
 import java.util.Objects;
@@ -8,14 +8,14 @@ import java.util.Optional;
 
 public class DeletePortfolioInteractor implements DeletePortfolioInputBoundary {
 
-    private final DataAccessInterface dataAccessInterface;
+    private final PortfolioDataAccessInterface portfolioDataAccessInterface;
     private final DeletePortfolioOutputBoundary outputBoundary;
 
     // Constructor
     public DeletePortfolioInteractor(
-            DataAccessInterface dataAccessInterface,
+            PortfolioDataAccessInterface portfolioDataAccessInterface,
             DeletePortfolioOutputBoundary outputBoundary) {
-        this.dataAccessInterface = Objects.requireNonNull(dataAccessInterface,
+        this.portfolioDataAccessInterface = Objects.requireNonNull(portfolioDataAccessInterface,
                 "Portfolio repository cannot be null.");
 
         this.outputBoundary = Objects.requireNonNull(outputBoundary,
@@ -31,7 +31,7 @@ public class DeletePortfolioInteractor implements DeletePortfolioInputBoundary {
             );
             return;
         }
-        Optional<Portfolio> portfolio = dataAccessInterface.findById(inputData.getPortfolioId());
+        Optional<Portfolio> portfolio = portfolioDataAccessInterface.findById(inputData.getPortfolioId());
 
         // Existence check
         if (portfolio.isEmpty()) {
@@ -43,7 +43,7 @@ public class DeletePortfolioInteractor implements DeletePortfolioInputBoundary {
 
         // Get data before deletion
         Portfolio portfolioToDelete = portfolio.get();
-        dataAccessInterface.delete(portfolioToDelete.getPortfolioId());
+        portfolioDataAccessInterface.delete(portfolioToDelete.getPortfolioId());
 
         // Output
         DeletePortfolioOutputData outputData =

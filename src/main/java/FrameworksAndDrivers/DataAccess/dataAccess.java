@@ -1,13 +1,13 @@
 package FrameworksAndDrivers.DataAccess;
 
-import ApplicationBusinessRules.DataAccessInterface;
+import ApplicationBusinessRules.PortfolioDataAccessInterface;
 import Entities.Portfolio;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public class DataAccess implements DataAccessInterface {
+public class PortfolioDataAccess implements PortfolioDataAccessInterface {
     @Override
     public void save(Portfolio portfolio) {
 
