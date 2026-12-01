@@ -48,10 +48,6 @@ public class EpsilonInvestments {
 
         ViewInterface orderView = new OrderView(marketOrderController, limitOrderController, orderViewModel);
 
-        // View
-        orderView.draw(myFrame);
-
-        // Drawing the Frame
-        myFrame.setVisible(true);
+        
     }
 }
