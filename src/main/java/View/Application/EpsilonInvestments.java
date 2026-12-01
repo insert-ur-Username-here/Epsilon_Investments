@@ -22,6 +22,7 @@ public class EpsilonInvestments {
 
     public void start() {
         // JFrame
+        // TODO: Add stuff
         JFrame myFrame = new JFrame();
         myFrame.setLayout(null);
         myFrame.getContentPane().setLayout(null);
@@ -48,6 +49,7 @@ public class EpsilonInvestments {
 
         ViewInterface orderView = new OrderView(marketOrderController, limitOrderController, orderViewModel);
 
-        
+        // Set visible
+        myFrame.setVisible(true);
     }
 }

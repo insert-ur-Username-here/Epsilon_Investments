@@ -24,9 +24,7 @@ public class AccountView implements ViewInterface {
     private final DefaultTableModel transactionModel;
 
 
-    // --------------------------------------------------
     // Constructor
-    // --------------------------------------------------
 
     public AccountView(SidebarPanel sidebar) {
 
@@ -176,10 +174,7 @@ public class AccountView implements ViewInterface {
         myFrame.repaint();
     }
 
-
-    // --------------------------------------------------
     // Metric Cards
-    // --------------------------------------------------
 
     private JPanel createMetricCard(
             String title,
@@ -204,9 +199,7 @@ public class AccountView implements ViewInterface {
     }
 
 
-    // --------------------------------------------------
     // Methods for updating displayed information
-    // --------------------------------------------------
 
     public void setPortfolioName(String name) {
         portfolioNameLabel.setText(name);
@@ -234,9 +227,7 @@ public class AccountView implements ViewInterface {
     }
 
 
-    // --------------------------------------------------
     // Equity Graph
-    // --------------------------------------------------
 
     private static class EquityChartPanel extends JPanel {
 

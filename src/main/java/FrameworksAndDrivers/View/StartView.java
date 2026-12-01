@@ -272,9 +272,7 @@ public class StartView implements ViewInterface {
     }
 
 
-    // --------------------------------------------------
     // Create Portfolio
-    // --------------------------------------------------
 
     private void createPortfolio() {
 
@@ -337,10 +335,7 @@ public class StartView implements ViewInterface {
     }
 
 
-    // --------------------------------------------------
     // Delete Portfolio
-    // --------------------------------------------------
-
     private void deletePortfolio() {
 
         PortfolioItem selected =
@@ -467,11 +462,7 @@ public class StartView implements ViewInterface {
         }
     }
 
-
-    // --------------------------------------------------
     // Navigation
-    // --------------------------------------------------
-
     public void setOpenPortfolioListener(ActionListener listener) {
         this.openPortfolioListener = listener;
     }
@@ -481,10 +472,7 @@ public class StartView implements ViewInterface {
     }
 
 
-    // --------------------------------------------------
     // Swing Thread Handling
-    // --------------------------------------------------
-
     private void runOnEDT(Runnable action) {
 
         if (SwingUtilities.isEventDispatchThread()) {
@@ -495,10 +483,7 @@ public class StartView implements ViewInterface {
     }
 
 
-    // --------------------------------------------------
     // Portfolio Display Object
-    // --------------------------------------------------
-
     public static class PortfolioItem {
 
         private final UUID id;
