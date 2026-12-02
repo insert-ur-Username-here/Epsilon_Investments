@@ -50,7 +50,7 @@ public class EpsilonInvestments {
 
     }
 
-    // To be continued, more parameters to be added and calls to the appropriate Navigator object
+    // To be continued, more parameters to be added if needed and calls to the appropriate Navigator objects
     public void handleNavigate(Page page, String symbol) {
         if (page == null) {
             return;
