@@ -1,4 +1,4 @@
-package ApplicationBusinessRules.OutputBoundary;
+package ApplicationBusinessRules.OutputData;
 
 import Entities.CandleSeries;
 import Entities.IndicatorSeries;

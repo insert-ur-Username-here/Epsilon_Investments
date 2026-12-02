@@ -1,8 +1,7 @@
 package InterfaceAdapter.Presenter;
 
 import ApplicationBusinessRules.OutputBoundary.LoadChartOutputBoundary;
-import ApplicationBusinessRules.OutputBoundary.LoadChartOutputData;
-import InterfaceAdapter.ViewModel.ChartState;
+import ApplicationBusinessRules.OutputData.LoadChartOutputData;
 import InterfaceAdapter.ViewModel.ChartViewModel;
 
 public class LoadChartPresenter implements LoadChartOutputBoundary {
