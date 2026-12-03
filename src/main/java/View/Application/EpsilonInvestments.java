@@ -4,8 +4,7 @@ import ApplicationBusinessRules.UseCaseInteractor.LimitOrderUseCase;
 import ApplicationBusinessRules.UseCaseInteractor.MarketOrderUseCase;
 import FrameworksAndDrivers.DataAccess.SussyPortfolio;
 import FrameworksAndDrivers.DataAccess.SussyStock;
-import FrameworksAndDrivers.View.OrderView;
-import FrameworksAndDrivers.View.ViewInterface;
+import FrameworksAndDrivers.View.*;
 import InterfaceAdapter.Controller.LimitOrderController;
 import InterfaceAdapter.Controller.MarketOrderController;
 import InterfaceAdapter.Presenter.LimitOrderPresenter;
@@ -22,7 +21,6 @@ public class EpsilonInvestments {
 
     public void start() {
         // JFrame
-        // TODO: Add stuff
         JFrame myFrame = new JFrame();
         myFrame.setLayout(null);
         myFrame.getContentPane().setLayout(null);
@@ -49,7 +47,26 @@ public class EpsilonInvestments {
 
         ViewInterface orderView = new OrderView(marketOrderController, limitOrderController, orderViewModel);
 
-        // Set visible
-        myFrame.setVisible(true);
+
+    }
+
+    // To be continued, more parameters to be added if needed and calls to the appropriate Navigator objects
+    public void handleNavigate(Page page, String symbol) {
+        if (page == null) {
+            return;
+        }
+
+        if (page == Page.SEARCH || page == Page.NEWS) {
+            SearcherNavigator searcherNavigator = new SearcherNavigator();
+            searcherNavigator.navigateTo(page, symbol);
+        } else if (page == Page.PORTFOLIO) {
+            // TODO
+        } else if (page == Page.STOCKS) {
+            // TODO
+        } else if (page == Page.MANAGE) {
+            // TODO
+        } else if (page == Page.TRANSACTIONS) {
+            // TODO
+        }
     }
 }
