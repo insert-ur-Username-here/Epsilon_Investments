@@ -1,9 +1,9 @@
 package InterfaceAdapter.Controller;
 
 import ApplicationBusinessRules.InputBoundary.ExitChartInputBoundary;
-import ApplicationBusinessRules.InputBoundary.IndicatorSpec;
+import ApplicationBusinessRules.InputData.IndicatorSpec;
 import ApplicationBusinessRules.InputBoundary.LoadChartInputBoundary;
-import ApplicationBusinessRules.InputBoundary.LoadChartInputData;
+import ApplicationBusinessRules.InputData.LoadChartInputData;
 import Entities.TimeFrame;
 
 import java.util.List;

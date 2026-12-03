@@ -1,5 +1,5 @@
 package ApplicationBusinessRules.UseCaseInteractor;
-import ApplicationBusinessRules.InputBoundary.IndicatorSpec;
+import ApplicationBusinessRules.InputData.IndicatorSpec;
 import Entities.Indicator;
 import Entities.SimpleMovingAverage;
 import java.util.ArrayList;
