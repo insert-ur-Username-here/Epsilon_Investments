@@ -4,6 +4,7 @@ import ApplicationBusinessRules.UseCaseInteractor.LimitOrderUseCase;
 import ApplicationBusinessRules.UseCaseInteractor.MarketOrderUseCase;
 import FrameworksAndDrivers.DataAccess.SussyPortfolio;
 import FrameworksAndDrivers.DataAccess.SussyStock;
+import FrameworksAndDrivers.Database.PortfolioDataStorage;
 import FrameworksAndDrivers.View.*;
 import InterfaceAdapter.Controller.LimitOrderController;
 import InterfaceAdapter.Controller.MarketOrderController;
@@ -13,6 +14,7 @@ import InterfaceAdapter.ViewModel.OrderViewModel;
 
 import javax.swing.*;
 import java.awt.*;
+import java.nio.file.Path;
 
 public class EpsilonInvestments {
 
@@ -47,7 +49,11 @@ public class EpsilonInvestments {
 
         ViewInterface orderView = new OrderView(marketOrderController, limitOrderController, orderViewModel);
 
+        // Storage
+        PortfolioDataStorage storage = new PortfolioDataStorage(Path.of("data", "portfolios.json"));
 
+        // Set everything visible (why did you guys forget this)
+        myFrame.setVisible(true);
     }
 
     // To be continued, more parameters to be added if needed and calls to the appropriate Navigator objects
