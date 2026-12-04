@@ -1,26 +1,34 @@
 package View.Application;
 
+import ApplicationBusinessRules.CreatePortfolio.CreatePortfolioInteractor;
 import ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface;
 import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
+import ApplicationBusinessRules.DeletePortfolio.DeletePortfolioInteractor;
 import ApplicationBusinessRules.UseCaseInteractor.ExecuteOrderUseCase;
-import ApplicationBusinessRules.UseCaseInteractor.LimitOrderUseCase;
-import ApplicationBusinessRules.UseCaseInteractor.MarketOrderUseCase;
+import Entities.Portfolio;
+import FrameworksAndDrivers.DataAccess.PortfolioDataAccess;
 import FrameworksAndDrivers.DataAccess.SussyPortfolio;
 import FrameworksAndDrivers.DataAccess.SussyStock;
-import FrameworksAndDrivers.View.OrderView;
-import FrameworksAndDrivers.View.ViewInterface;
-import InterfaceAdapter.Controller.LimitOrderController;
-import InterfaceAdapter.Controller.MarketOrderController;
+import FrameworksAndDrivers.View.ExecuteOrderView;
+import FrameworksAndDrivers.View.MenuView;
+import FrameworksAndDrivers.View.Page;
+import FrameworksAndDrivers.View.SearcherNavigator;
+import FrameworksAndDrivers.View.StartView;
+import InterfaceAdapter.Controller.CreatePortfolioController;
+import InterfaceAdapter.Controller.DeletePortfolioController;
+import InterfaceAdapter.Controller.ExecuteOrderController;
+import InterfaceAdapter.Presenter.CreatePortfolioPresenter;
+import InterfaceAdapter.Presenter.DeletePortfolioPresenter;
 import InterfaceAdapter.Presenter.ExecuteOrderPresenter;
-import InterfaceAdapter.Presenter.LimitOrderPresenter;
-import InterfaceAdapter.Presenter.MarketOrderPresenter;
+import InterfaceAdapter.ViewModel.CreatePortfolioViewModel;
+import InterfaceAdapter.ViewModel.DeletePortfolioViewModel;
 import InterfaceAdapter.ViewModel.ExecuteOrderViewModel;
-import InterfaceAdapter.ViewModel.OrderViewModel;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.stream.Collectors;
 
 public class EpsilonInvestments {
 
@@ -47,20 +55,19 @@ public class EpsilonInvestments {
         // Packing the Frame
         myFrame.pack();
 
-        // Setting everything up
-        OrderViewModel orderViewModel = new OrderViewModel();
+        PortfolioDataAccess portfolioRepository = new PortfolioDataAccess();
+        Portfolio initialPortfolio = portfolioDataAccess.getPortfolio();
+        if (initialPortfolio != null) {
+            portfolioRepository.save(initialPortfolio);
+        }
 
-        MarketOrderPresenter marketOrderPresenter = new MarketOrderPresenter(orderViewModel);
-        LimitOrderPresenter limitOrderPresenter = new LimitOrderPresenter(orderViewModel);
-
-        SussyPortfolio portfolioDataAccess = new SussyPortfolio();
-        MarketOrderUseCase marketOrderUseCase = new MarketOrderUseCase(marketOrderPresenter, portfolioDataAccess, new SussyStock());
-        LimitOrderUseCase limitOrderUseCase = new LimitOrderUseCase(limitOrderPresenter, portfolioDataAccess);
-
-        MarketOrderController marketOrderController = new MarketOrderController(marketOrderUseCase);
-        LimitOrderController limitOrderController = new LimitOrderController(limitOrderUseCase);
-
-        ViewInterface orderView = new OrderView(marketOrderController, limitOrderController, orderViewModel);
+        CreatePortfolioViewModel createPortfolioViewModel = new CreatePortfolioViewModel();
+        DeletePortfolioViewModel deletePortfolioViewModel = new DeletePortfolioViewModel();
+        CreatePortfolioInteractor createPortfolioInteractor = new CreatePortfolioInteractor(portfolioRepository, new CreatePortfolioPresenter(createPortfolioViewModel));
+        DeletePortfolioInteractor deletePortfolioInteractor = new DeletePortfolioInteractor(portfolioRepository, new DeletePortfolioPresenter(deletePortfolioViewModel));
+        CreatePortfolioController createPortfolioController = new CreatePortfolioController(createPortfolioInteractor);
+        DeletePortfolioController deletePortfolioController = new DeletePortfolioController(deletePortfolioInteractor);
+        StartView startView = new StartView(createPortfolioController, deletePortfolioController, createPortfolioViewModel, deletePortfolioViewModel);
 
         // Execute Order Use Case
         ExecuteOrderViewModel executeOrderViewModel = new ExecuteOrderViewModel();
@@ -83,15 +90,43 @@ public class EpsilonInvestments {
             }
         });
 
+        MenuView menuView = new MenuView();
+        menuView.setBackListener(e ->
+        {
+            orderTimer.stop();
+            portfolioRepository.save(portfolioDataAccess.getPortfolio());
+            showStartView(myFrame, startView, portfolioRepository);
+        });
+        menuView.setNewsListener(e -> handleNavigate(Page.NEWS, ""));
 
-        // View
-        orderView.draw(myFrame);
+        startView.setOpenPortfolioListener(e ->
+        {
+            Portfolio selectedPortfolio = portfolioRepository.findById(startView.getSelectedPortfolioId()).orElse(null);
+            if (selectedPortfolio == null)
+            {
+                return;
+            }
+
+            portfolioDataAccess.setPortfolio(selectedPortfolio);
+            myFrame.getContentPane().removeAll();
+            menuView.draw(myFrame);
+            orderTimer.start();
+        });
+
+        showStartView(myFrame, startView, portfolioRepository);
 
         // Drawing the Frame
         myFrame.setVisible(true);
-        orderTimer.start();
         return myFrame;
 
+    }
+
+    private void showStartView(JFrame frame, StartView startView, PortfolioDataAccess portfolioRepository) {
+        startView.setPortfolios(portfolioRepository.findAll().stream()
+                .map(portfolio -> new StartView.PortfolioItem(portfolio.getPortfolioId(),
+                        portfolio.getPortfolioName(), portfolio.getPortfolioValue()))
+                .collect(Collectors.toList()));
+        startView.draw(frame);
     }
 
     // To be continued, more parameters to be added if needed and calls to the appropriate Navigator objects

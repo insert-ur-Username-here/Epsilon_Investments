@@ -330,7 +330,8 @@ public class Portfolio {
 
         String company = order.getCompany().toUpperCase(Locale.ROOT);
         int quantity = order.getRemainingQuantity();
-        long sharesAfterFill = getSharesHeld(company);
+        int sharesHeld = getSharesHeld(company);
+        long sharesAfterFill = sharesHeld;
         if (order.isBuy()) {
             sharesAfterFill += quantity;
         } else {
@@ -346,14 +347,31 @@ public class Portfolio {
             return Optional.empty();
         }
 
+        Position updatedPosition = null;
+        if (sharesAfterFill > 0) {
+            Position existingPosition = positions.get(company);
+            double averagePrice = marketPrice.doubleValue();
+            if (existingPosition != null) {
+                averagePrice = existingPosition.getAveragePrice();
+                if (order.isBuy()) {
+                    averagePrice = averagePrice * (sharesHeld / (double) sharesAfterFill)
+                            + marketPrice.doubleValue() * (quantity / (double) sharesAfterFill);
+                }
+            }
+            if (!Double.isFinite(averagePrice) || averagePrice <= 0) {
+                return Optional.empty();
+            }
+            updatedPosition = new Position(company, PositionSide.LONG, (int) sharesAfterFill, averagePrice);
+        }
+
         Order filledOrder = order.copy();
         filledOrder.fill(quantity);
         filledOrder.setReservedCash(BigDecimal.ZERO);
         orders.set(orderIndex, filledOrder);
-        if (sharesAfterFill == 0) {
+        if (updatedPosition == null) {
             positions.remove(company);
         } else {
-            positions.put(company, new Position((int) sharesAfterFill));
+            positions.put(company, updatedPosition);
         }
         applyCashFlow(cashFlow);
         addTransaction(transaction);

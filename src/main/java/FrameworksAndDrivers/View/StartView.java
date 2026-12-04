@@ -39,8 +39,6 @@ public class StartView implements ViewInterface {
     private JList<PortfolioItem> portfolioList;
 
     private JButton createButton;
-    private JButton deleteButton;
-    private JButton openButton;
 
     private JLabel statusLabel;
 
@@ -447,8 +445,6 @@ public class StartView implements ViewInterface {
 
         statusLabel.setText("Account successfully deleted.");
 
-        deleteButton.setEnabled(false);
-        openButton.setEnabled(false);
     }
 
 
