@@ -23,6 +23,40 @@ import InterfaceAdapter.Presenter.ExecuteOrderPresenter;
 import InterfaceAdapter.ViewModel.CreatePortfolioViewModel;
 import InterfaceAdapter.ViewModel.DeletePortfolioViewModel;
 import InterfaceAdapter.ViewModel.ExecuteOrderViewModel;
+import ApplicationBusinessRules.DataAccessInterface.ChartSessionRepository;
+import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;
+import ApplicationBusinessRules.DataAccessInterface.PositionGateway;
+import ApplicationBusinessRules.InputBoundary.ExitChartInputBoundary;
+import ApplicationBusinessRules.InputBoundary.LoadChartInputBoundary;
+import ApplicationBusinessRules.UseCaseInteractor.ExitChart;
+import ApplicationBusinessRules.UseCaseInteractor.LimitOrderUseCase;
+import ApplicationBusinessRules.UseCaseInteractor.LoadChart;
+import ApplicationBusinessRules.UseCaseInteractor.MarketOrderUseCase;
+import FrameworksAndDrivers.DataAccess.FakeMarketDataGateway;
+import FrameworksAndDrivers.DataAccess.FakePositionGateway;
+import FrameworksAndDrivers.DataAccess.InMemoryChartSessionRepository;
+import FrameworksAndDrivers.DataAccess.SussyPortfolio;
+import FrameworksAndDrivers.DataAccess.SussyStock;
+import FrameworksAndDrivers.View.ChartView;
+import FrameworksAndDrivers.View.OrderView;
+import FrameworksAndDrivers.View.ViewInterface;
+import InterfaceAdapter.Controller.ChartController;
+import Entities.PortfolioSnapshot;
+import FrameworksAndDrivers.DataAccess.SussyPortfolio;
+import FrameworksAndDrivers.DataAccess.SussyStock;
+import FrameworksAndDrivers.Database.PortfolioDataStorage;
+import FrameworksAndDrivers.View.Components.AppScreen;
+import FrameworksAndDrivers.View.Components.SidebarPanel;
+import java.util.List;
+import FrameworksAndDrivers.View.*;
+import InterfaceAdapter.Controller.LimitOrderController;
+import InterfaceAdapter.Controller.MarketOrderController;
+import InterfaceAdapter.Presenter.ExitChartPresenter;
+import InterfaceAdapter.Presenter.LimitOrderPresenter;
+import InterfaceAdapter.Presenter.LoadChartPresenter;
+import InterfaceAdapter.Presenter.MarketOrderPresenter;
+import InterfaceAdapter.ViewModel.ChartViewModel;
+import InterfaceAdapter.ViewModel.OrderViewModel;
 
 import javax.swing.*;
 import java.awt.*;
@@ -146,6 +180,19 @@ public class EpsilonInvestments {
             // TODO
         } else if (page == Page.TRANSACTIONS) {
             // TODO
+        }
+    }
+}
+
+    // Helper
+    private static Page toPage(AppScreen screen) {
+        switch (screen) {
+            case PORTFOLIO: return Page.PORTFOLIO;
+            case STOCKS:    return Page.STOCKS;
+            case NEWS:      return Page.NEWS;
+            case SEARCH:    return Page.SEARCH;
+            case MANAGE:    return Page.MANAGE;
+            default:        return null;   // handleNavigate ignores null
         }
     }
 }

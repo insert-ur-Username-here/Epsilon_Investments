@@ -372,6 +372,10 @@ public class Portfolio {
             positions.remove(company);
         } else {
             positions.put(company, updatedPosition);
+        if (sharesAfterFill == 0) {
+            positions.remove(company);
+        } else {
+            positions.put(company, new Position((int) sharesAfterFill));
         }
         applyCashFlow(cashFlow);
         addTransaction(transaction);
