@@ -109,23 +109,23 @@ public class StartView implements ViewInterface {
 
         // Remove previously displayed components.
         contentContainer.removeAll();
+        contentContainer.setLayout(null);
 
         // Background image.
-        ImageIcon epsilonInvestmentsBackground =
-                new ImageIcon(
-                        "src/main/java/Images/Epsilon_Investments.png"
-                );
-
-        JLabel background =
-                new JLabel(epsilonInvestmentsBackground);
-
-        background.setBounds(
-                0,
-                0,
-                contentContainer.getWidth(),
-                contentContainer.getHeight()
+        Image bgImage = new ImageIcon("src/main/java/Images/startBackground.png").getImage();
+        JComponent background = new JComponent() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+                g2.drawImage(bgImage, 0, 0, getWidth(), getHeight(), this);
+                g2.dispose();
+            }
+        };
+        background.setBounds(0, 0, myFrame.getContentPane().getWidth(), myFrame.getContentPane().getHeight()
         );
-
+        myFrame.add(background);
 
         // Portfolio list.
         portfolioList = new JList<>(portfolioModel);
@@ -144,29 +144,31 @@ public class StartView implements ViewInterface {
                 contentContainer.getWidth() / 16,
                 contentContainer.getHeight() / 4,
                 contentContainer.getWidth() * 14 / 16,
-                contentContainer.getHeight() * 5 / 8
+                contentContainer.getHeight() * 9 / 16
         );
 
 
         // Button panel.
         JPanel buttonPanel = new JPanel();
 
-        buttonPanel.setLayout(
-                new FlowLayout(FlowLayout.CENTER, 15, 5)
-        );
+        buttonPanel.setLayout(null);
 
         buttonPanel.setOpaque(false);
 
         buttonPanel.setBounds(
-                accountScrollPane.getX(),
-                accountScrollPane.getY() + accountScrollPane.getHeight(),
-                accountScrollPane.getWidth(),
-                contentContainer.getHeight() / 12
+                0,
+                0,
+                contentContainer.getWidth(),
+                contentContainer.getHeight()
         );
 
 
         // Create account button.
-        JButton addAccountButton = new JButton("Create Account");
+        JButton addAccountButton = new JButton("");
+        addAccountButton.setOpaque(false);
+        addAccountButton.setContentAreaFilled(false);
+        addAccountButton.setBorderPainted(false);
+        addAccountButton.setFocusPainted(false);
 
         addAccountButton.addActionListener(
                 new ActionListener() {
@@ -180,7 +182,11 @@ public class StartView implements ViewInterface {
 
 
         // Delete account button.
-        JButton deleteAccountButton = new JButton("Delete Account");
+        JButton deleteAccountButton = new JButton("");
+        deleteAccountButton.setOpaque(false);
+        deleteAccountButton.setContentAreaFilled(false);
+        deleteAccountButton.setBorderPainted(false);
+        deleteAccountButton.setFocusPainted(false);
 
         deleteAccountButton.setEnabled(false);
 
@@ -196,8 +202,11 @@ public class StartView implements ViewInterface {
 
 
         // Open account button.
-        JButton openAccountButton = new JButton("Open Account");
-
+        JButton openAccountButton = new JButton("");
+        openAccountButton.setOpaque(false);
+        openAccountButton.setContentAreaFilled(false);
+        openAccountButton.setBorderPainted(false);
+        openAccountButton.setFocusPainted(false);
         openAccountButton.setEnabled(false);
 
         openAccountButton.addActionListener(
@@ -210,6 +219,10 @@ public class StartView implements ViewInterface {
                 }
         );
 
+
+        addAccountButton.setBounds(76, 626, 271, 118);
+        deleteAccountButton.setBounds(469, 636, 265, 93);
+        openAccountButton.setBounds(839, 635, 267, 99);
 
         buttonPanel.add(addAccountButton);
         buttonPanel.add(deleteAccountButton);
@@ -264,6 +277,8 @@ public class StartView implements ViewInterface {
         contentContainer.add(buttonPanel, 1);
         contentContainer.add(statusLabel, 2);
         contentContainer.add(background, 3);
+
+
 
         myFrame.validate();
         myFrame.repaint();

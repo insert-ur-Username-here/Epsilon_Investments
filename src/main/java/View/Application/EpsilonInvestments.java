@@ -28,7 +28,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.util.stream.Collectors;
+import java.util.List;
 
 public class EpsilonInvestments {
 
@@ -56,10 +56,6 @@ public class EpsilonInvestments {
         myFrame.pack();
 
         PortfolioDataAccess portfolioRepository = new PortfolioDataAccess();
-        Portfolio initialPortfolio = portfolioDataAccess.getPortfolio();
-        if (initialPortfolio != null) {
-            portfolioRepository.save(initialPortfolio);
-        }
 
         CreatePortfolioViewModel createPortfolioViewModel = new CreatePortfolioViewModel();
         DeletePortfolioViewModel deletePortfolioViewModel = new DeletePortfolioViewModel();
@@ -68,6 +64,12 @@ public class EpsilonInvestments {
         CreatePortfolioController createPortfolioController = new CreatePortfolioController(createPortfolioInteractor);
         DeletePortfolioController deletePortfolioController = new DeletePortfolioController(deletePortfolioInteractor);
         StartView startView = new StartView(createPortfolioController, deletePortfolioController, createPortfolioViewModel, deletePortfolioViewModel);
+        Portfolio initialPortfolio = portfolioDataAccess.getPortfolio();
+        if (initialPortfolio != null) {
+            portfolioRepository.save(initialPortfolio);
+            startView.setPortfolios(List.of(new StartView.PortfolioItem(initialPortfolio.getPortfolioId(),
+                    initialPortfolio.getPortfolioName(), initialPortfolio.getPortfolioValue())));
+        }
 
         // Execute Order Use Case
         ExecuteOrderViewModel executeOrderViewModel = new ExecuteOrderViewModel();
@@ -95,9 +97,15 @@ public class EpsilonInvestments {
         {
             orderTimer.stop();
             portfolioRepository.save(portfolioDataAccess.getPortfolio());
-            showStartView(myFrame, startView, portfolioRepository);
+            startView.draw(myFrame);
         });
-        menuView.setNewsListener(e -> handleNavigate(Page.NEWS, ""));
+        menuView.setPortfolioListener(e -> myFrame.getContentPane().removeAll());
+        menuView.setStocksListener(e -> myFrame.getContentPane().removeAll());
+        menuView.setNewsListener(e ->
+        {
+            SearcherNavigator searcherNavigator = new SearcherNavigator();
+            searcherNavigator.navigateTo(Page.NEWS, "");
+        });
 
         startView.setOpenPortfolioListener(e ->
         {
@@ -113,20 +121,12 @@ public class EpsilonInvestments {
             orderTimer.start();
         });
 
-        showStartView(myFrame, startView, portfolioRepository);
+        startView.draw(myFrame);
 
         // Drawing the Frame
         myFrame.setVisible(true);
         return myFrame;
 
-    }
-
-    private void showStartView(JFrame frame, StartView startView, PortfolioDataAccess portfolioRepository) {
-        startView.setPortfolios(portfolioRepository.findAll().stream()
-                .map(portfolio -> new StartView.PortfolioItem(portfolio.getPortfolioId(),
-                        portfolio.getPortfolioName(), portfolio.getPortfolioValue()))
-                .collect(Collectors.toList()));
-        startView.draw(frame);
     }
 
     // To be continued, more parameters to be added if needed and calls to the appropriate Navigator objects
