@@ -1,5 +1,28 @@
 package View.Application;
 
+import ApplicationBusinessRules.CreatePortfolio.CreatePortfolioInteractor;
+import ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface;
+import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
+import ApplicationBusinessRules.DeletePortfolio.DeletePortfolioInteractor;
+import ApplicationBusinessRules.UseCaseInteractor.ExecuteOrderUseCase;
+import Entities.Portfolio;
+import FrameworksAndDrivers.DataAccess.PortfolioDataAccess;
+import FrameworksAndDrivers.DataAccess.SussyPortfolio;
+import FrameworksAndDrivers.DataAccess.SussyStock;
+import FrameworksAndDrivers.View.ExecuteOrderView;
+import FrameworksAndDrivers.View.MenuView;
+import FrameworksAndDrivers.View.Page;
+import FrameworksAndDrivers.View.SearcherNavigator;
+import FrameworksAndDrivers.View.StartView;
+import InterfaceAdapter.Controller.CreatePortfolioController;
+import InterfaceAdapter.Controller.DeletePortfolioController;
+import InterfaceAdapter.Controller.ExecuteOrderController;
+import InterfaceAdapter.Presenter.CreatePortfolioPresenter;
+import InterfaceAdapter.Presenter.DeletePortfolioPresenter;
+import InterfaceAdapter.Presenter.ExecuteOrderPresenter;
+import InterfaceAdapter.ViewModel.CreatePortfolioViewModel;
+import InterfaceAdapter.ViewModel.DeletePortfolioViewModel;
+import InterfaceAdapter.ViewModel.ExecuteOrderViewModel;
 import ApplicationBusinessRules.DataAccessInterface.ChartSessionRepository;
 import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;
 import ApplicationBusinessRules.DataAccessInterface.PositionGateway;
@@ -37,99 +60,107 @@ import InterfaceAdapter.ViewModel.OrderViewModel;
 
 import javax.swing.*;
 import java.awt.*;
-import java.math.BigDecimal;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.stream.Collectors;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.util.List;
 
 public class EpsilonInvestments {
 
     final private int width = 1200;
     final private int height = 800;
 
-    private JFrame myFrame;
-    private ViewInterface orderView; // TODO:
-
-    public void start() {
-        JFrame myFrame = new JFrame("Epsilon Investments");
-        myFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        myFrame.setPreferredSize(new Dimension(width, height));
-        myFrame.setResizable(false);
-
-        // First screen
-        SidebarPanel sidebar = new SidebarPanel(
-                AppScreen.PORTFOLIO,
-                screen -> handleNavigate(toPage(screen), null));
-        AccountView accountView = new AccountView(sidebar);
-        accountView.draw(myFrame);
-        accountView.draw(myFrame);
-
-        myFrame.pack();
-        myFrame.setLocationRelativeTo(null);
-        myFrame.setVisible(true);
-
-    private void buildOrders() {
-        OrderViewModel orderViewModel = new OrderViewModel();
-
-        MarketOrderPresenter marketOrderPresenter = new MarketOrderPresenter(orderViewModel);
-        LimitOrderPresenter limitOrderPresenter = new LimitOrderPresenter(orderViewModel);
-
-        SussyPortfolio portfolioDataAccess = new SussyPortfolio();
-        MarketOrderUseCase marketOrderUseCase =
-                new MarketOrderUseCase(marketOrderPresenter, portfolioDataAccess, new SussyStock());
-        LimitOrderUseCase limitOrderUseCase =
-                new LimitOrderUseCase(limitOrderPresenter, portfolioDataAccess);
-
-        MarketOrderController marketOrderController = new MarketOrderController(marketOrderUseCase);
-        LimitOrderController limitOrderController = new LimitOrderController(limitOrderUseCase);
-
-        orderView = new OrderView(marketOrderController, limitOrderController, orderViewModel);
+    public void start()
+    {
+        start(new SussyPortfolio(), new SussyStock());
     }
 
-    private void showChart() {
-        ChartSessionRepository chartSessions = new InMemoryChartSessionRepository();
-        MarketDataGateway market = new FakeMarketDataGateway(); // TODO: new FinnhubMarketData(Config.finnhubApiKey())
-        PositionGateway positions = FakePositionGateway.sample(); // TODO: a portfolio-backed gateway
-        ChartViewModel chartViewModel = new ChartViewModel();
+    public JFrame start(PortfolioDataAccessInterface portfolioDataAccess, StockDataAccessInterface stockDataAccess)
+    {
+        // JFrame
+        JFrame myFrame = new JFrame();
+        myFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        myFrame.setLayout(null);
+        myFrame.getContentPane().setLayout(null);
 
-        LoadChartInputBoundary loadChart =
-                new LoadChart(market, chartSessions, new LoadChartPresenter(chartViewModel), positions);
-        ExitChartInputBoundary exitChart =
-                new ExitChart(chartSessions, new ExitChartPresenter(chartViewModel));
-        ChartController chartController = new ChartController(loadChart, exitChart);
+        // Size
+        myFrame.setResizable(false);
+        myFrame.setPreferredSize(new Dimension(width, height));
 
-        ChartView chartView = new ChartView(chartController, chartViewModel,
-                (page, symbol) -> JOptionPane.showMessageDialog(myFrame,
-                        page + " isn't wired up yet."));
+        // Packing the Frame
+        myFrame.pack();
 
-        myFrame.setContentPane(chartView);
-        myFrame.revalidate();
-        myFrame.repaint();
+        PortfolioDataAccess portfolioRepository = new PortfolioDataAccess();
 
-        // Storage
-        PortfolioDataStorage storage =
-                new PortfolioDataStorage(Path.of("data", "portfolios.json"));
+        CreatePortfolioViewModel createPortfolioViewModel = new CreatePortfolioViewModel();
+        DeletePortfolioViewModel deletePortfolioViewModel = new DeletePortfolioViewModel();
+        CreatePortfolioInteractor createPortfolioInteractor = new CreatePortfolioInteractor(portfolioRepository, new CreatePortfolioPresenter(createPortfolioViewModel));
+        DeletePortfolioInteractor deletePortfolioInteractor = new DeletePortfolioInteractor(portfolioRepository, new DeletePortfolioPresenter(deletePortfolioViewModel));
+        CreatePortfolioController createPortfolioController = new CreatePortfolioController(createPortfolioInteractor);
+        DeletePortfolioController deletePortfolioController = new DeletePortfolioController(deletePortfolioInteractor);
+        StartView startView = new StartView(createPortfolioController, deletePortfolioController, createPortfolioViewModel, deletePortfolioViewModel);
+        Portfolio initialPortfolio = portfolioDataAccess.getPortfolio();
+        if (initialPortfolio != null) {
+            portfolioRepository.save(initialPortfolio);
+            startView.setPortfolios(List.of(new StartView.PortfolioItem(initialPortfolio.getPortfolioId(),
+                    initialPortfolio.getPortfolioName(), initialPortfolio.getPortfolioValue())));
+        }
 
-        storage.findAll().stream().findFirst().ifPresent(portfolio -> {
-            accountView.setPortfolioName(portfolio.getPortfolioName());
-            accountView.setPortfolioValue(portfolio.getPortfolioValue());
+        // Execute Order Use Case
+        ExecuteOrderViewModel executeOrderViewModel = new ExecuteOrderViewModel();
+        ExecuteOrderPresenter executeOrderPresenter = new ExecuteOrderPresenter(executeOrderViewModel);
+        ExecuteOrderUseCase executeOrderUseCase = new ExecuteOrderUseCase(executeOrderPresenter, portfolioDataAccess, stockDataAccess);
+        ExecuteOrderController executeOrderController = new ExecuteOrderController(executeOrderUseCase);
+        ExecuteOrderView executeOrderView = new ExecuteOrderView(myFrame, executeOrderViewModel);
 
-            List<PortfolioSnapshot> history =
-                    new ArrayList<>(portfolio.getDailySnapshots().values());
-
-            accountView.setEquityHistory(history.stream()
-                    .map(PortfolioSnapshot::getPortfolioValue)
-                    .collect(Collectors.toList()));
-
-            // Change since the first snapshot, excluding deposits and withdrawals
-            BigDecimal change = BigDecimal.ZERO;
-            for (int i = 1; i < history.size(); i++) {
-                change = change.add(history.get(i).getDailyProfitLoss(history.get(i - 1)));
-            }
-            accountView.setTotalChange(change);
+        Timer orderTimer = new Timer(1000, e ->
+        {
+            executeOrderController.execute();
+            executeOrderView.showExecutedOrders();
         });
-        // Set everything visible (why did you guys forget this)
+        myFrame.addWindowListener(new WindowAdapter()
+        {
+            @Override
+            public void windowClosed(WindowEvent event)
+            {
+                orderTimer.stop();
+            }
+        });
+
+        MenuView menuView = new MenuView();
+        menuView.setBackListener(e ->
+        {
+            orderTimer.stop();
+            portfolioRepository.save(portfolioDataAccess.getPortfolio());
+            startView.draw(myFrame);
+        });
+        menuView.setPortfolioListener(e -> myFrame.getContentPane().removeAll());
+        menuView.setStocksListener(e -> myFrame.getContentPane().removeAll());
+        menuView.setNewsListener(e ->
+        {
+            SearcherNavigator searcherNavigator = new SearcherNavigator();
+            searcherNavigator.navigateTo(Page.NEWS, "");
+        });
+
+        startView.setOpenPortfolioListener(e ->
+        {
+            Portfolio selectedPortfolio = portfolioRepository.findById(startView.getSelectedPortfolioId()).orElse(null);
+            if (selectedPortfolio == null)
+            {
+                return;
+            }
+
+            portfolioDataAccess.setPortfolio(selectedPortfolio);
+            myFrame.getContentPane().removeAll();
+            menuView.draw(myFrame);
+            orderTimer.start();
+        });
+
+        startView.draw(myFrame);
+
+        // Drawing the Frame
         myFrame.setVisible(true);
+        return myFrame;
+
     }
 
     // To be continued, more parameters to be added if needed and calls to the appropriate Navigator objects
@@ -151,6 +182,7 @@ public class EpsilonInvestments {
             // TODO
         }
     }
+}
 
     // Helper
     private static Page toPage(AppScreen screen) {
