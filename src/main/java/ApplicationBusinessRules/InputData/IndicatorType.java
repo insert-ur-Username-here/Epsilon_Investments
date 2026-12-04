@@ -1,4 +1,4 @@
-package ApplicationBusinessRules.InputBoundary;
+package ApplicationBusinessRules.InputData;
 
 /* Which indicators the UI can request. */
 public enum IndicatorType {

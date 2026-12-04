@@ -3,7 +3,7 @@ package ApplicationBusinessRules.UseCaseInteractor;
 import ApplicationBusinessRules.DataAccessInterface.ChartSessionRepository;
 import ApplicationBusinessRules.InputBoundary.RefreshLiveChartInputBoundary;
 import ApplicationBusinessRules.OutputBoundary.RefreshLiveChartOutputBoundary;
-import ApplicationBusinessRules.OutputBoundary.RefreshLiveChartOutputData;
+import ApplicationBusinessRules.OutputData.RefreshLiveChartOutputData;
 import Entities.CandleSeries;
 
 /* Class Overview:

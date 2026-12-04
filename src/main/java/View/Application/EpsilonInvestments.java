@@ -7,10 +7,8 @@ import ApplicationBusinessRules.UseCaseInteractor.LimitOrderUseCase;
 import ApplicationBusinessRules.UseCaseInteractor.MarketOrderUseCase;
 import FrameworksAndDrivers.DataAccess.SussyPortfolio;
 import FrameworksAndDrivers.DataAccess.SussyStock;
-import FrameworksAndDrivers.View.ExecuteOrderView;
 import FrameworksAndDrivers.View.OrderView;
 import FrameworksAndDrivers.View.ViewInterface;
-import InterfaceAdapter.Controller.ExecuteOrderController;
 import InterfaceAdapter.Controller.LimitOrderController;
 import InterfaceAdapter.Controller.MarketOrderController;
 import InterfaceAdapter.Presenter.ExecuteOrderPresenter;
@@ -55,6 +53,7 @@ public class EpsilonInvestments {
         MarketOrderPresenter marketOrderPresenter = new MarketOrderPresenter(orderViewModel);
         LimitOrderPresenter limitOrderPresenter = new LimitOrderPresenter(orderViewModel);
 
+        SussyPortfolio portfolioDataAccess = new SussyPortfolio();
         MarketOrderUseCase marketOrderUseCase = new MarketOrderUseCase(marketOrderPresenter, portfolioDataAccess, new SussyStock());
         LimitOrderUseCase limitOrderUseCase = new LimitOrderUseCase(limitOrderPresenter, portfolioDataAccess);
 
@@ -92,5 +91,26 @@ public class EpsilonInvestments {
         myFrame.setVisible(true);
         orderTimer.start();
         return myFrame;
+
+    }
+
+    // To be continued, more parameters to be added if needed and calls to the appropriate Navigator objects
+    public void handleNavigate(Page page, String symbol) {
+        if (page == null) {
+            return;
+        }
+
+        if (page == Page.SEARCH || page == Page.NEWS) {
+            SearcherNavigator searcherNavigator = new SearcherNavigator();
+            searcherNavigator.navigateTo(page, symbol);
+        } else if (page == Page.PORTFOLIO) {
+            // TODO
+        } else if (page == Page.STOCKS) {
+            // TODO
+        } else if (page == Page.MANAGE) {
+            // TODO
+        } else if (page == Page.TRANSACTIONS) {
+            // TODO
+        }
     }
 }

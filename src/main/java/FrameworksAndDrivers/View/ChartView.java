@@ -1,6 +1,6 @@
 package FrameworksAndDrivers.View;
 
-import ApplicationBusinessRules.InputBoundary.IndicatorSpec;
+import ApplicationBusinessRules.InputData.IndicatorSpec;
 import Entities.TimeFrame;
 import InterfaceAdapter.Controller.ChartController;
 import InterfaceAdapter.ViewModel.CandleRow;

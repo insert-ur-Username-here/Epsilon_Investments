@@ -1,4 +1,4 @@
-package ApplicationBusinessRules;
+package ApplicationBusinessRules.DataAccessInterface;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

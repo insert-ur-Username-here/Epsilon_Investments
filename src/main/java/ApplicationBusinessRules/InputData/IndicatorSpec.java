@@ -1,4 +1,4 @@
-package ApplicationBusinessRules.InputBoundary;
+package ApplicationBusinessRules.InputData;
 
 import java.util.List;
 
