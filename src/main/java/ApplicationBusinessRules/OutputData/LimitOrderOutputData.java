@@ -11,8 +11,7 @@ public class LimitOrderOutputData {
     private BigDecimal limitPrice;
     private BigDecimal newCashBalance;
 
-    public LimitOrderOutputData(boolean success, String company, String buyOrSell, int quantity, BigDecimal limitPrice, BigDecimal newCashBalance)
-    {
+    public LimitOrderOutputData(boolean success, String company, String buyOrSell, int quantity, BigDecimal limitPrice, BigDecimal newCashBalance) {
         this.success = success;
         this.company = company;
         this.buyOrSell = buyOrSell;
@@ -21,38 +20,31 @@ public class LimitOrderOutputData {
         this.newCashBalance = newCashBalance;
     }
 
-    public LimitOrderOutputData(boolean success)
-    {
+    public LimitOrderOutputData(boolean success) {
         this.success = success;
     }
 
-    public boolean getSuccess()
-    {
+    public boolean getSuccess() {
         return this.success;
     }
 
-    public String getCompany()
-    {
+    public String getCompany() {
         return this.company;
     }
 
-    public String getBuyOrSell()
-    {
+    public String getBuyOrSell() {
         return this.buyOrSell;
     }
 
-    public int getQuantity()
-    {
+    public int getQuantity() {
         return this.quantity;
     }
 
-    public BigDecimal getLimitPrice()
-    {
+    public BigDecimal getLimitPrice() {
         return this.limitPrice;
     }
 
-    public BigDecimal getNewCashBalance()
-    {
+    public BigDecimal getNewCashBalance() {
         return this.newCashBalance;
     }
 }

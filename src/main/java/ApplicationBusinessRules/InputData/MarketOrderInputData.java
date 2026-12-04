@@ -9,25 +9,21 @@ public class MarketOrderInputData {
     private int quantity;
     private BigDecimal price;
 
-    public MarketOrderInputData(String company, String buyOrSell, int quantity)
-    {
+    public MarketOrderInputData(String company, String buyOrSell, int quantity) {
         this.company = company;
         this.buyOrSell = buyOrSell;
         this.quantity = quantity;
     }
 
-    public String getCompany()
-    {
+    public String getCompany() {
         return this.company;
     }
 
-    public String getBuyOrSell()
-    {
+    public String getBuyOrSell() {
         return this.buyOrSell;
     }
 
-    public int getQuantity()
-    {
+    public int getQuantity() {
         return this.quantity;
     }
 }

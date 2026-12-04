@@ -1,4 +1,5 @@
 package Entities;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -74,7 +75,7 @@ public final class Transaction {
         if (multiplier.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Multiplier must be positive.");
         }
-         // Assignment
+        // Assignment
         this.transactionId = UUID.randomUUID();
         this.executedAt = executedAt;
         this.company = company;
@@ -152,6 +153,7 @@ public final class Transaction {
          */
         return this.buyOrSell.equals("BUY");
     }
+
     public boolean isSell() {
         /*
         Return information to show SELL

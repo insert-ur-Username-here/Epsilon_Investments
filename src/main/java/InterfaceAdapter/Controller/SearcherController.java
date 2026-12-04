@@ -1,6 +1,6 @@
 package InterfaceAdapter.Controller;
 
-import ApplicationBusinessRules.InputBoundary.StringInput;
+import ApplicationBusinessRules.InputData.SearchStringInput;
 import ApplicationBusinessRules.UseCaseInteractor.SearcherInteractor;
 
 public class SearcherController {
@@ -12,10 +12,10 @@ public class SearcherController {
     }
 
     public void searchCompanyNews(String companyInput) {
-        interactor.executeCompanyNews(new StringInput(companyInput));
+        interactor.executeCompanyNews(new SearchStringInput(companyInput));
     }
 
     public void searchMarketNews(String categoryInput) {
-        interactor.executeMarketNews(new StringInput(categoryInput));
+        interactor.executeMarketNews(new SearchStringInput(categoryInput));
     }
 }

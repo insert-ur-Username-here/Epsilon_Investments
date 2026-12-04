@@ -19,15 +19,13 @@ public class MarketOrderUseCase implements MarketOrderInputBoundary {
 
     public MarketOrderUseCase(MarketOrderOutputBoundary presenter,
                               PortfolioDataAccessInterface portfolioDataAccessInterface,
-                              StockDataAccessInterface stockDataAccessInterface)
-    {
+                              StockDataAccessInterface stockDataAccessInterface) {
         this.presenter = presenter;
         this.portfolioDataAccessInterface = portfolioDataAccessInterface;
         this.stockDataAccessInterface = stockDataAccessInterface;
     }
 
-    public void execute(MarketOrderInputData inputData)
-    {
+    public void execute(MarketOrderInputData inputData) {
         // Initializing Variables
         String company = inputData.getCompany();
         String buyOrSell = inputData.getBuyOrSell();
@@ -36,31 +34,39 @@ public class MarketOrderUseCase implements MarketOrderInputBoundary {
         Portfolio myPortfolio = portfolioDataAccessInterface.getPortfolio();
         BigDecimal price = stockDataAccessInterface.getStockPrice(company);
 
+        // Getting Portfolio cash balance
+        BigDecimal liquidCash = myPortfolio.getCashBalance();
+
+        // Getting Total Cost of the Order
+        BigDecimal quantityInBigDecimal = BigDecimal.valueOf(quantity);
+        BigDecimal totalCostOfOrder = quantityInBigDecimal.multiply(price);
+
         // Updated Portfolio
         Portfolio newPortfolio = myPortfolio.copy();
 
-        if(buyOrSell.equals("BUY"))
-        {
-            MarketOrder marketOrder = new MarketOrder(company, buyOrSell, quantity, price);
-            if (!newPortfolio.tryPlaceBuyOrder(marketOrder))
-            {
-                presenter.failView(new MarketOrderOutputData(false));
-                return;
+        if (buyOrSell.equals("BUY")) {
+            // If too broke :C
+            if (liquidCash.compareTo(totalCostOfOrder) < 0) {
+                MarketOrderOutputData outputData = new MarketOrderOutputData(false);
+                presenter.failView(outputData);
             }
+            // Has money to buy :D
+            else {
+                MarketOrder marketOrder = new MarketOrder(company, buyOrSell, quantity, price);
+                newPortfolio.addOrder(marketOrder);
+//                newPortfolio.withdrawCash(totalCostOfOrder);
 
-            MarketOrderOutputData outputData = new MarketOrderOutputData(true, company, buyOrSell, quantity, price, newPortfolio.getCashBalance());
-            portfolioDataAccessInterface.setPortfolio(newPortfolio);
-            presenter.successView(outputData);
-        }
-        else if(buyOrSell.equals("SELL"))
-        {
-            if (myPortfolio.getSharesHeld(company) < quantity) {
+                MarketOrderOutputData outputData = new MarketOrderOutputData(true, company, buyOrSell, quantity, price, newPortfolio.getCashBalance());
+                portfolioDataAccessInterface.setPortfolio(newPortfolio);
+                presenter.successView(outputData);
+            }
+        } else if (buyOrSell.equals("SELL")) {
+            if (myPortfolio.numStocksPerCompany(company) < quantity) {
                 MarketOrderOutputData outputData = new MarketOrderOutputData(false);
                 presenter.failView(outputData);
             }
             // Has the stocks to sell :D
-            else
-            {
+            else {
                 MarketOrder marketOrder = new MarketOrder(company, buyOrSell, quantity, price);
                 newPortfolio.addOrder(marketOrder);
 
@@ -68,9 +74,7 @@ public class MarketOrderUseCase implements MarketOrderInputBoundary {
                 portfolioDataAccessInterface.setPortfolio(newPortfolio);
                 presenter.successView(outputData);
             }
-        }
-        else
-        {
+        } else {
             System.out.println("Buy / Sell does not equal \"BUY\" or \"SELL\"");
         }
     }

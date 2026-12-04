@@ -22,7 +22,9 @@ public final class IndicatorSeries {
     private final List<Long> timestamps; // seconds, strictly ascending (old -> new)
     private final Map<String, List<Double>> lines; // insertion order preserved
 
-    /** Pass a LinkedHashMap if the order of the lines matters. */
+    /**
+     * Pass a LinkedHashMap if the order of the lines matters.
+     */
     public IndicatorSeries(String name, List<Long> timestamps, Map<String, List<Double>> lines) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name is required");
@@ -82,21 +84,37 @@ public final class IndicatorSeries {
         this.lines = Collections.unmodifiableMap(lineCopy);
     }
 
-    /** Convenience for single-line indicators. */
+    /**
+     * Convenience for single-line indicators.
+     */
     public static IndicatorSeries singleLine(String name, List<Long> timestamps, List<Double> values) {
         Map<String, List<Double>> lines = new LinkedHashMap<>();
         lines.put(VALUE, values);
         return new IndicatorSeries(name, timestamps, lines);
     }
 
-    /** Getters. All returned lists are read-only. */
-    public String getName() { return name; }
-    public List<Long> getTimestamps() { return timestamps; }
+    /**
+     * Getters. All returned lists are read-only.
+     */
+    public String getName() {
+        return name;
+    }
 
-    public int size() { return timestamps.size(); }
-    public boolean isEmpty() { return timestamps.isEmpty(); }
+    public List<Long> getTimestamps() {
+        return timestamps;
+    }
 
-    /** Line names in the order they were supplied, e.g. [MACD, signal, histogram]. */
+    public int size() {
+        return timestamps.size();
+    }
+
+    public boolean isEmpty() {
+        return timestamps.isEmpty();
+    }
+
+    /**
+     * Line names in the order they were supplied, e.g. [MACD, signal, histogram].
+     */
     public List<String> getLineNames() {
         return new ArrayList<>(lines.keySet());
     }
@@ -113,7 +131,9 @@ public final class IndicatorSeries {
         return values;
     }
 
-    /** The values of a single-line indicator. */
+    /**
+     * The values of a single-line indicator.
+     */
     public List<Double> getValues() {
         if (lines.size() != 1) {
             throw new IllegalStateException(name + " has " + lines.size() + " lines; use getLine(name)");
@@ -125,12 +145,16 @@ public final class IndicatorSeries {
         return getLine(lineName).get(index);
     }
 
-    /** False while the indicator is still warming up. */
+    /**
+     * False while the indicator is still warming up.
+     */
     public boolean isDefined(String lineName, int index) {
         return !Double.isNaN(valueAt(lineName, index));
     }
 
-    /** The most recent value of a line. NaN if in warmup period. */
+    /**
+     * The most recent value of a line. NaN if in warmup period.
+     */
     public double latest(String lineName) {
         if (timestamps.isEmpty()) {
             throw new IllegalStateException("No values for " + name);

@@ -4,6 +4,5 @@ import javax.swing.*;
 
 public interface ViewInterface {
 
-    default void draw(JFrame myFrame)
-    {}
+    void draw(JFrame myFrame);
 }

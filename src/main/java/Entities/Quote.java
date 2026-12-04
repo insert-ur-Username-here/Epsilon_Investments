@@ -33,21 +33,47 @@ public final class Quote {
         this.timestamp = timestamp;
     }
 
-    /** Getters */
-    public String getSymbol()        { return symbol; }
-    public double getPrice()         { return price; }
-    public double getPreviousClose() { return previousClose; }
-    public double getOpen()          { return open; }
-    public double getHigh()          { return high; }
-    public double getLow()           { return low; }
-    public long getTimestamp()       { return timestamp; }
+    /**
+     * Getters
+     */
+    public String getSymbol() {
+        return symbol;
+    }
 
-    /** Gives the price differential from previous close*/
+    public double getPrice() {
+        return price;
+    }
+
+    public double getPreviousClose() {
+        return previousClose;
+    }
+
+    public double getOpen() {
+        return open;
+    }
+
+    public double getHigh() {
+        return high;
+    }
+
+    public double getLow() {
+        return low;
+    }
+
+    public long getTimestamp() {
+        return timestamp;
+    }
+
+    /**
+     * Gives the price differential from previous close
+     */
     public double getChange() {
         return price - previousClose;
     }
 
-    /** Percent change since the previous close; 0 if there is no previous close. */
+    /**
+     * Percent change since the previous close; 0 if there is no previous close.
+     */
     public double getPercentChange() {
         return previousClose == 0 ? 0.0 : (price - previousClose) / previousClose * 100.0;
     }
@@ -63,7 +89,7 @@ public final class Quote {
 
         // Treat a missing (<= 0) day high/low/open as "not set yet" so it doesn't pin the range
         double newHigh = high <= 0 ? p : Math.max(high, p);
-        double newLow  = low  <= 0 ? p : Math.min(low, p);
+        double newLow = low <= 0 ? p : Math.min(low, p);
         double newOpen = open <= 0 ? p : open;
 
         return new Quote(symbol, p, previousClose, newOpen, newHigh, newLow, trade.getTimestamp());

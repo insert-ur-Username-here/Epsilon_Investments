@@ -1,4 +1,5 @@
 package ApplicationBusinessRules.CreatePortfolio;
+
 import java.math.BigDecimal;
 
 public class CreatePortfolioInputData {
