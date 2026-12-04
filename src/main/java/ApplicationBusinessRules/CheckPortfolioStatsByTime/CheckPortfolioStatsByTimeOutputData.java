@@ -1,0 +1,50 @@
+package ApplicationBusinessRules.CheckPortfolioStatsByTime;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+public class CheckPortfolioStatsByTimeOutputData {
+
+    private final String portfolioName;
+    private final StatsTimeRange range;
+    private final LocalDate startDate;
+    private final LocalDate endDate;
+    private final BigDecimal startValue;
+    private final BigDecimal endValue;
+    private final BigDecimal profitLoss; // excludes deposits and withdrawals
+    private final BigDecimal percentReturn; // profitLoss / startValue * 100
+    private final List<LocalDate> dates; // graph x values
+    private final List<BigDecimal> values; // graph y values, same length as dates
+
+    public CheckPortfolioStatsByTimeOutputData(
+            String portfolioName, StatsTimeRange range,
+            LocalDate startDate, LocalDate endDate,
+            BigDecimal startValue, BigDecimal endValue,
+            BigDecimal profitLoss, BigDecimal percentReturn,
+            List<LocalDate> dates, List<BigDecimal> values
+    ) {
+        this.portfolioName = portfolioName;
+        this.range = range;
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.startValue = startValue;
+        this.endValue = endValue;
+        this.profitLoss = profitLoss;
+        this.percentReturn = percentReturn;
+        this.dates = List.copyOf(dates);
+        this.values = List.copyOf(values);
+    }
+
+    // Getters
+    public String getPortfolioName() { return portfolioName; }
+    public StatsTimeRange getRange() { return range; }
+    public LocalDate getStartDate() { return startDate; }
+    public LocalDate getEndDate() { return endDate; }
+    public BigDecimal getStartValue() { return startValue; }
+    public BigDecimal getEndValue() { return endValue; }
+    public BigDecimal getProfitLoss() { return profitLoss; }
+    public BigDecimal getPercentReturn() { return percentReturn; }
+    public List<LocalDate> getDates() { return dates; }
+    public List<BigDecimal> getValues() { return values; }
+}

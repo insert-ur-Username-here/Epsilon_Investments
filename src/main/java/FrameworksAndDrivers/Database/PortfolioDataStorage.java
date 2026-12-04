@@ -32,6 +32,7 @@ public class PortfolioDataStorage implements PortfolioDataAccessInterface {
         return Optional.ofNullable(load().get(portfolioId));
     }
 
+    @Override
     public synchronized List<Portfolio> findAll() {
         return new ArrayList<>(load().values());
     }
@@ -41,6 +42,7 @@ public class PortfolioDataStorage implements PortfolioDataAccessInterface {
                 .anyMatch(p -> p.getPortfolioName().equalsIgnoreCase(name));
     }
 
+    @Override
     // Adds a new portfolio, or replaces the one with the same ID
     public synchronized void save(Portfolio portfolio) {
         Map<UUID, Portfolio> portfolios = load();
@@ -48,6 +50,7 @@ public class PortfolioDataStorage implements PortfolioDataAccessInterface {
         write(portfolios.values());
     }
 
+    @Override
     public synchronized void delete(UUID portfolioId) {
         Map<UUID, Portfolio> portfolios = load();
         if (portfolios.remove(portfolioId) == null) {
