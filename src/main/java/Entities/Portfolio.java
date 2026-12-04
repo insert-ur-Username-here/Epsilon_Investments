@@ -62,6 +62,7 @@ public class Portfolio {
         this.dateCreated = other.dateCreated;
         this.cashBalance = other.cashBalance;
         this.portfolioValue = other.portfolioValue;
+        this.externalCashFlowSinceLastSnapshot = other.externalCashFlowSinceLastSnapshot;
 
         this.positions = new HashMap<>(other.positions);
         this.orders = new ArrayList<>(other.orders);

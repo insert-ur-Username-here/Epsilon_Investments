@@ -8,6 +8,8 @@ import InterfaceAdapter.ViewModel.ChartState;
 import InterfaceAdapter.ViewModel.ChartViewModel;
 import InterfaceAdapter.ViewModel.IndicatorLine;
 import InterfaceAdapter.ViewModel.PositionMarker;
+import FrameworksAndDrivers.View.Components.AppScreen;
+import FrameworksAndDrivers.View.Components.SidebarPanel;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
@@ -101,7 +103,7 @@ public class ChartView extends JPanel {
         chartPanel.setPreferredSize(new Dimension(800, 420));
 
         setLayout(new BorderLayout());
-        add(new SidebarPanel(Page.STOCKS, page -> leave(page, null)), BorderLayout.WEST);
+        add(new SidebarPanel(AppScreen.STOCKS, screen -> leave(toPage(screen), null)), BorderLayout.WEST);
 
         JScrollPane scroll = new JScrollPane(buildContent(),
                 ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,
@@ -421,5 +423,17 @@ public class ChartView extends JPanel {
             closes.addOrUpdate(new Second(new Date(r.getTimestamp() * 1000L)), r.getClose());
         }
         return new TimeSeriesCollection(closes);
+    }
+
+    // Helper
+    private static Page toPage(AppScreen screen) {
+        switch (screen) {
+            case PORTFOLIO: return Page.PORTFOLIO;
+            case STOCKS:    return Page.STOCKS;
+            case NEWS:      return Page.NEWS;
+            case SEARCH:    return Page.SEARCH;
+            case MANAGE:    return Page.MANAGE;
+            default:        return null;
+        }
     }
 }
