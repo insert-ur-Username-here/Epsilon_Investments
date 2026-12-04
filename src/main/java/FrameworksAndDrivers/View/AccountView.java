@@ -14,13 +14,13 @@ import java.util.Objects;
 public class AccountView implements ViewInterface {
 
     private final SidebarPanel sidebar;
-
     private final JLabel portfolioNameLabel;
     private final JLabel equityLabel;
     private final JLabel changeLabel;
-
+    private final JButton addCashButton;
+    private final JButton breakdownButton;
+    private final JButton statsButton;
     private final EquityChartPanel equityChart;
-
     private final DefaultTableModel transactionModel;
 
 
@@ -33,6 +33,9 @@ public class AccountView implements ViewInterface {
         portfolioNameLabel = new JLabel("My Portfolio");
         equityLabel = new JLabel("$0.00");
         changeLabel = new JLabel("$0.00");
+        this.addCashButton = new JButton("Add Cash");
+        this.breakdownButton = new JButton("Exposure");
+        this.statsButton = new JButton("Performance");
 
         equityChart = new EquityChartPanel();
 
@@ -50,6 +53,15 @@ public class AccountView implements ViewInterface {
         };
     }
 
+    public void setActions(Runnable onAddCash, Runnable onBreakdown, Runnable onStats) {
+        addCashButton.addActionListener(e -> onAddCash.run());
+        breakdownButton.addActionListener(e -> onBreakdown.run());
+        statsButton.addActionListener(e -> onStats.run());
+    }
+
+    public JComponent getRootForDialogs() {          // parent for the cash dialog
+        return sidebar;
+    }
 
     // --------------------------------------------------
     // Draw
@@ -76,14 +88,17 @@ public class AccountView implements ViewInterface {
 
 
         // Header
-        portfolioNameLabel.setFont(
-                new Font("Arial", Font.BOLD, 25)
-        );
+        portfolioNameLabel.setFont(new Font("Arial", Font.BOLD, 25));
 
-        content.add(
-                portfolioNameLabel,
-                BorderLayout.NORTH
-        );
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.add(addCashButton);
+        actions.add(breakdownButton);
+        actions.add(statsButton);
+
+        JPanel header = new JPanel(new BorderLayout());
+        header.add(portfolioNameLabel, BorderLayout.WEST);
+        header.add(actions, BorderLayout.EAST);
+        content.add(header, BorderLayout.NORTH);
 
 
         // Summary cards
@@ -175,25 +190,18 @@ public class AccountView implements ViewInterface {
     }
 
     // Metric Cards
+    private JPanel createMetricCard(String title, JLabel value) {
 
-    private JPanel createMetricCard(
-            String title,
-            JLabel value
-    ) {
-
-        JPanel card = new JPanel(
-                new GridLayout(2, 1)
-        );
+        JPanel card = new JPanel(new BorderLayout());
 
         card.setBorder(
                 BorderFactory.createTitledBorder(title)
         );
 
-        value.setFont(
-                new Font("Arial", Font.BOLD, 22)
-        );
+        value.setFont(new Font("Arial", Font.BOLD, 22));
+        value.setHorizontalAlignment(SwingConstants.CENTER);
 
-        card.add(value);
+        card.add(value, BorderLayout.CENTER);
 
         return card;
     }
@@ -202,15 +210,23 @@ public class AccountView implements ViewInterface {
     // Methods for updating displayed information
 
     public void setPortfolioName(String name) {
-        portfolioNameLabel.setText(name);
+        portfolioNameLabel.setText(
+                Objects.requireNonNullElse(name, "My Portfolio")
+        );
     }
 
     public void setPortfolioValue(BigDecimal value) {
-        equityLabel.setText("$" + value.toPlainString());
+        equityLabel.setText(
+                "$" + Objects.requireNonNullElse(value, BigDecimal.ZERO)
+                        .toPlainString()
+        );
     }
 
     public void setTotalChange(BigDecimal change) {
-        changeLabel.setText("$" + change.toPlainString());
+        changeLabel.setText(
+                "$" + Objects.requireNonNullElse(change, BigDecimal.ZERO)
+                        .toPlainString()
+        );
     }
 
     public void setEquityHistory(List<BigDecimal> values) {

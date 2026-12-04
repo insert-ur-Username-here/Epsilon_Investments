@@ -1,151 +1,446 @@
+
 package View.Application;
 
+import ApplicationBusinessRules.CheckExposureBySecurity.CheckExposureBySecurityInteractor;
+import ApplicationBusinessRules.CheckPortfolioStatsByTime.CheckPortfolioStatsByTimeInteractor;
 import ApplicationBusinessRules.CreatePortfolio.CreatePortfolioInteractor;
-import ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface;
+import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;
 import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
 import ApplicationBusinessRules.DeletePortfolio.DeletePortfolioInteractor;
+import ApplicationBusinessRules.OutputBoundary.ExecuteOrderOutputBoundary;
+import ApplicationBusinessRules.UpdatePortfolioCash.UpdatePortfolioCashInteractor;
 import ApplicationBusinessRules.UseCaseInteractor.ExecuteOrderUseCase;
+
 import Entities.Portfolio;
-import FrameworksAndDrivers.DataAccess.PortfolioDataAccess;
+
+import FrameworksAndDrivers.DataAccess.FinnhubMarketData;
 import FrameworksAndDrivers.DataAccess.SussyPortfolio;
 import FrameworksAndDrivers.DataAccess.SussyStock;
-import FrameworksAndDrivers.View.ExecuteOrderView;
-import FrameworksAndDrivers.View.MenuView;
-import FrameworksAndDrivers.View.Page;
-import FrameworksAndDrivers.View.SearcherNavigator;
-import FrameworksAndDrivers.View.StartView;
-import InterfaceAdapter.Controller.CreatePortfolioController;
-import InterfaceAdapter.Controller.DeletePortfolioController;
-import InterfaceAdapter.Controller.ExecuteOrderController;
-import InterfaceAdapter.Presenter.CreatePortfolioPresenter;
-import InterfaceAdapter.Presenter.DeletePortfolioPresenter;
-import InterfaceAdapter.Presenter.ExecuteOrderPresenter;
-import InterfaceAdapter.ViewModel.CreatePortfolioViewModel;
-import InterfaceAdapter.ViewModel.DeletePortfolioViewModel;
-import InterfaceAdapter.ViewModel.ExecuteOrderViewModel;
+import FrameworksAndDrivers.Database.PortfolioDataStorage;
+import FrameworksAndDrivers.View.*;
+import FrameworksAndDrivers.View.Components.AppScreen;
+import FrameworksAndDrivers.View.Components.SidebarPanel;
+
+import InterfaceAdapter.Controller.*;
+import InterfaceAdapter.Presenter.*;
+import InterfaceAdapter.ViewModel.*;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
+
+import static FrameworksAndDrivers.View.ChartView.toPage;
 
 public class EpsilonInvestments {
 
-    final private int width = 1200;
-    final private int height = 800;
+    private final int width = 1200;
+    private final int height = 800;
 
-    public void start()
-    {
-        start(new SussyPortfolio(), new SussyStock());
+    public void start() {
+        start(
+                (ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface)
+                        new SussyPortfolio(),
+                new SussyStock()
+        );
     }
 
-    public JFrame start(PortfolioDataAccessInterface portfolioDataAccess, StockDataAccessInterface stockDataAccess)
-    {
+    public JFrame start(
+            ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface portfolioDataAccess,
+            StockDataAccessInterface stockDataAccess
+    ) {
+
+        // --------------------------------------------------
         // JFrame
+        // --------------------------------------------------
+
         JFrame myFrame = new JFrame();
+
         myFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        myFrame.setLayout(null);
-        myFrame.getContentPane().setLayout(null);
-
-        // Size
-        myFrame.setResizable(false);
         myFrame.setPreferredSize(new Dimension(width, height));
-
-        // Packing the Frame
+        myFrame.setResizable(false);
         myFrame.pack();
 
-        PortfolioDataAccess portfolioRepository = new PortfolioDataAccess();
+        // --------------------------------------------------
+        // Data Access
+        // --------------------------------------------------
 
-        CreatePortfolioViewModel createPortfolioViewModel = new CreatePortfolioViewModel();
-        DeletePortfolioViewModel deletePortfolioViewModel = new DeletePortfolioViewModel();
-        CreatePortfolioInteractor createPortfolioInteractor = new CreatePortfolioInteractor(portfolioRepository, new CreatePortfolioPresenter(createPortfolioViewModel));
-        DeletePortfolioInteractor deletePortfolioInteractor = new DeletePortfolioInteractor(portfolioRepository, new DeletePortfolioPresenter(deletePortfolioViewModel));
-        CreatePortfolioController createPortfolioController = new CreatePortfolioController(createPortfolioInteractor);
-        DeletePortfolioController deletePortfolioController = new DeletePortfolioController(deletePortfolioInteractor);
-        StartView startView = new StartView(createPortfolioController, deletePortfolioController, createPortfolioViewModel, deletePortfolioViewModel);
-        Portfolio initialPortfolio = portfolioDataAccess.getPortfolio();
+        // Active in-memory portfolio access
+        ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface activePortfolioAccess =
+                portfolioDataAccess;
+
+        // Persistent portfolio storage
+        ApplicationBusinessRules.PortfolioDataAccessInterface portfolioStorage =
+                new PortfolioDataStorage(Path.of("data", "portfolios.json"));
+
+        MarketDataGateway marketData =
+                new FinnhubMarketData(
+                        System.getenv("FINNHUB_API_KEY")
+                );
+
+        // --------------------------------------------------
+        // ViewModels
+        // --------------------------------------------------
+
+        CreatePortfolioViewModel createPortfolioViewModel =
+                new CreatePortfolioViewModel();
+
+        DeletePortfolioViewModel deletePortfolioViewModel =
+                new DeletePortfolioViewModel();
+
+        ExposureViewModel exposureViewModel =
+                new ExposureViewModel();
+
+        PortfolioStatsViewModel statsViewModel =
+                new PortfolioStatsViewModel();
+
+        UpdateCashViewModel cashViewModel =
+                new UpdateCashViewModel();
+
+        ExecuteOrderViewModel executeOrderViewModel =
+                new ExecuteOrderViewModel();
+
+        // --------------------------------------------------
+        // Presenters
+        // --------------------------------------------------
+
+        CreatePortfolioPresenter createPresenter =
+                new CreatePortfolioPresenter(createPortfolioViewModel);
+
+        DeletePortfolioPresenter deletePresenter =
+                new DeletePortfolioPresenter(deletePortfolioViewModel);
+
+        ExposurePresenter exposurePresenter =
+                new ExposurePresenter(exposureViewModel);
+
+        PortfolioStatsPresenter statsPresenter =
+                new PortfolioStatsPresenter(statsViewModel);
+
+        UpdateCashPresenter cashPresenter =
+                new UpdateCashPresenter(cashViewModel);
+
+        ExecuteOrderPresenter executeOrderPresenter =
+                new ExecuteOrderPresenter(executeOrderViewModel);
+
+        // --------------------------------------------------
+        // Interactors
+        // --------------------------------------------------
+
+        CreatePortfolioInteractor createInteractor =
+                new CreatePortfolioInteractor(
+                        portfolioStorage,
+                        createPresenter
+                );
+
+        DeletePortfolioInteractor deleteInteractor =
+                new DeletePortfolioInteractor(
+                        portfolioStorage,
+                        deletePresenter
+                );
+
+        CheckExposureBySecurityInteractor exposureInteractor =
+                new CheckExposureBySecurityInteractor(
+                        portfolioStorage,
+                        marketData,
+                        exposurePresenter
+                );
+
+        CheckPortfolioStatsByTimeInteractor statsInteractor =
+                new CheckPortfolioStatsByTimeInteractor(
+                        portfolioStorage,
+                        statsPresenter
+                );
+
+        UpdatePortfolioCashInteractor cashInteractor =
+                new UpdatePortfolioCashInteractor(
+                        portfolioStorage,
+                        cashPresenter
+                );
+
+        // --------------------------------------------------
+        // Controllers
+        // --------------------------------------------------
+
+        CreatePortfolioController createController =
+                new CreatePortfolioController(createInteractor);
+
+        DeletePortfolioController deleteController =
+                new DeletePortfolioController(deleteInteractor);
+
+        ExposureController exposureController =
+                new ExposureController(exposureInteractor);
+
+        PortfolioStatsController statsController =
+                new PortfolioStatsController(statsInteractor);
+
+        UpdateCashController cashController =
+                new UpdateCashController(cashInteractor);
+
+        // --------------------------------------------------
+        // Views
+        // --------------------------------------------------
+
+        StartView startView = new StartView(
+                createController,
+                deleteController,
+                createPortfolioViewModel,
+                deletePortfolioViewModel
+        );
+
+        AccountView accountView = new AccountView(
+                new SidebarPanel(
+                        AppScreen.PORTFOLIO,
+                        screen -> handleNavigate(toPage(screen), null)
+                )
+        );
+
+        // --------------------------------------------------
+        // Execute Orders
+        // --------------------------------------------------
+
+        ExecuteOrderUseCase executeOrderUseCase =
+                new ExecuteOrderUseCase(
+                        executeOrderPresenter,
+                        activePortfolioAccess,
+                        portfolioStorage,
+                        stockDataAccess
+                );
+        ExecuteOrderController executeOrderController =
+                new ExecuteOrderController(executeOrderUseCase);
+
+        ExecuteOrderView executeOrderView =
+                new ExecuteOrderView(
+                        myFrame,
+                        executeOrderViewModel
+                );
+
+        // --------------------------------------------------
+        // Initial Portfolio
+        // --------------------------------------------------
+
+        Portfolio initialPortfolio =
+                activePortfolioAccess.getPortfolio();
+
         if (initialPortfolio != null) {
-            portfolioRepository.save(initialPortfolio);
-            startView.setPortfolios(List.of(new StartView.PortfolioItem(initialPortfolio.getPortfolioId(),
-                    initialPortfolio.getPortfolioName(), initialPortfolio.getPortfolioValue())));
+
+            portfolioStorage.save(initialPortfolio);
+
+            startView.setPortfolios(
+                    List.of(
+                            new StartView.PortfolioItem(
+                                    initialPortfolio.getPortfolioId(),
+                                    initialPortfolio.getPortfolioName(),
+                                    initialPortfolio.getPortfolioValue()
+                            )
+                    )
+            );
         }
 
-        // Execute Order Use Case
-        ExecuteOrderViewModel executeOrderViewModel = new ExecuteOrderViewModel();
-        ExecuteOrderPresenter executeOrderPresenter = new ExecuteOrderPresenter(executeOrderViewModel);
-        ExecuteOrderUseCase executeOrderUseCase = new ExecuteOrderUseCase(executeOrderPresenter, portfolioDataAccess, stockDataAccess);
-        ExecuteOrderController executeOrderController = new ExecuteOrderController(executeOrderUseCase);
-        ExecuteOrderView executeOrderView = new ExecuteOrderView(myFrame, executeOrderViewModel);
+        // --------------------------------------------------
+        // Active Portfolio Tracking
+        // --------------------------------------------------
 
-        Timer orderTimer = new Timer(1000, e ->
-        {
+        AtomicReference<UUID> activePortfolioId =
+                new AtomicReference<>(null);
+
+        Supplier<UUID> currentPortfolio =
+                activePortfolioId::get;
+
+        // --------------------------------------------------
+        // Views Using Controllers
+        // --------------------------------------------------
+
+        ExposureView exposureView = new ExposureView(
+                screen -> handleNavigate(toPage(screen), null),
+                exposureController,
+                exposureViewModel,
+                currentPortfolio
+        );
+
+        PortfolioStatsView statsView = new PortfolioStatsView(
+                screen -> handleNavigate(toPage(screen), null),
+                statsController,
+                statsViewModel,
+                currentPortfolio
+        );
+
+        UpdateCashView cashView =
+                new UpdateCashView(cashController, cashViewModel);
+
+        // --------------------------------------------------
+        // Account Actions
+        // --------------------------------------------------
+
+        accountView.setActions(
+                () -> cashView.show(
+                        myFrame,
+                        currentPortfolio.get(),
+                        () -> refreshAccount(
+                                accountView,
+                                portfolioStorage,
+                                currentPortfolio.get()
+                        )
+                ),
+                () -> exposureView.draw(myFrame),
+                () -> statsView.draw(myFrame)
+        );
+
+        // --------------------------------------------------
+        // Order Timer
+        // --------------------------------------------------
+
+        Timer orderTimer = new Timer(1000, e -> {
             executeOrderController.execute();
             executeOrderView.showExecutedOrders();
         });
-        myFrame.addWindowListener(new WindowAdapter()
-        {
+
+        myFrame.addWindowListener(new WindowAdapter() {
             @Override
-            public void windowClosed(WindowEvent event)
-            {
+            public void windowClosed(WindowEvent event) {
                 orderTimer.stop();
             }
         });
 
+        // --------------------------------------------------
+        // Menu
+        // --------------------------------------------------
+
         MenuView menuView = new MenuView();
-        menuView.setBackListener(e ->
-        {
+
+        menuView.setBackListener(e -> {
+
             orderTimer.stop();
-            portfolioRepository.save(portfolioDataAccess.getPortfolio());
+
+            Portfolio active =
+                    activePortfolioAccess.getPortfolio();
+
+            if (active != null) {
+                portfolioStorage.save(active);
+            }
+
+            activePortfolioId.set(null);
+
             startView.draw(myFrame);
         });
-        menuView.setPortfolioListener(e -> myFrame.getContentPane().removeAll());
-        menuView.setStocksListener(e -> myFrame.getContentPane().removeAll());
-        menuView.setNewsListener(e ->
-        {
-            SearcherNavigator searcherNavigator = new SearcherNavigator();
+
+        menuView.setPortfolioListener(
+                e -> myFrame.getContentPane().removeAll()
+        );
+
+        menuView.setStocksListener(
+                e -> myFrame.getContentPane().removeAll()
+        );
+
+        menuView.setNewsListener(e -> {
+
+            SearcherNavigator searcherNavigator =
+                    new SearcherNavigator();
+
             searcherNavigator.navigateTo(Page.NEWS, "");
         });
 
-        startView.setOpenPortfolioListener(e ->
-        {
-            Portfolio selectedPortfolio = portfolioRepository.findById(startView.getSelectedPortfolioId()).orElse(null);
-            if (selectedPortfolio == null)
-            {
+        // --------------------------------------------------
+        // Open Portfolio
+        // --------------------------------------------------
+
+        startView.setOpenPortfolioListener(e -> {
+
+            Portfolio selectedPortfolio =
+                    portfolioStorage.findById(
+                            startView.getSelectedPortfolioId()
+                    ).orElse(null);
+
+            if (selectedPortfolio == null) {
                 return;
             }
 
-            portfolioDataAccess.setPortfolio(selectedPortfolio);
+            activePortfolioAccess.setPortfolio(selectedPortfolio);
+
+            activePortfolioId.set(
+                    selectedPortfolio.getPortfolioId()
+            );
+
             myFrame.getContentPane().removeAll();
+
             menuView.draw(myFrame);
+
             orderTimer.start();
         });
 
+        // --------------------------------------------------
+        // Initial Display
+        // --------------------------------------------------
+
         startView.draw(myFrame);
 
-        // Drawing the Frame
         myFrame.setVisible(true);
-        return myFrame;
 
+        return myFrame;
     }
 
-    // To be continued, more parameters to be added if needed and calls to the appropriate Navigator objects
+    // --------------------------------------------------
+    // Navigation
+    // --------------------------------------------------
+
     public void handleNavigate(Page page, String symbol) {
+
         if (page == null) {
             return;
         }
 
         if (page == Page.SEARCH || page == Page.NEWS) {
-            SearcherNavigator searcherNavigator = new SearcherNavigator();
-            searcherNavigator.navigateTo(page, symbol);
+
+            SearcherNavigator navigator =
+                    new SearcherNavigator();
+
+            navigator.navigateTo(page, symbol);
+
         } else if (page == Page.PORTFOLIO) {
+
             // TODO
+
         } else if (page == Page.STOCKS) {
+
             // TODO
+
         } else if (page == Page.MANAGE) {
+
             // TODO
+
         } else if (page == Page.TRANSACTIONS) {
+
             // TODO
         }
+    }
+
+    // --------------------------------------------------
+    // Account Refresh
+    // --------------------------------------------------
+
+    private void refreshAccount(
+            AccountView accountView,
+            ApplicationBusinessRules.PortfolioDataAccessInterface storage,
+            UUID portfolioId
+    ) {
+
+        if (portfolioId == null) {
+            return;
+        }
+
+        storage.findById(portfolioId).ifPresent(portfolio -> {
+
+            accountView.setPortfolioName(
+                    portfolio.getPortfolioName()
+            );
+
+            accountView.setPortfolioValue(
+                    portfolio.getPortfolioValue()
+            );
+        });
     }
 }

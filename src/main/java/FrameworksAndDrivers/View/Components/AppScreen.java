@@ -8,5 +8,6 @@ public enum AppScreen {
     MANAGE,
     SECURITY_DETAIL,
     SECURITY_NEWS,
-    BREAKDOWN
+    BREAKDOWN,
+    STATS
 }

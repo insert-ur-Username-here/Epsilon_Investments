@@ -426,7 +426,7 @@ public class ChartView extends JPanel {
     }
 
     // Helper
-    private static Page toPage(AppScreen screen) {
+    public static Page toPage(AppScreen screen) {
         switch (screen) {
             case PORTFOLIO: return Page.PORTFOLIO;
             case STOCKS:    return Page.STOCKS;

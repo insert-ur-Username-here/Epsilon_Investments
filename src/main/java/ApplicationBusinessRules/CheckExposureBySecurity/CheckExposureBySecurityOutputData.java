@@ -1,6 +1,7 @@
 package ApplicationBusinessRules.CheckExposureBySecurity;
 
 import Entities.PositionSide;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -10,7 +11,7 @@ public class CheckExposureBySecurityOutputData {
     private final BigDecimal totalValue;
     private final BigDecimal cashBalance;
     private final BigDecimal cashPercent;
-    private final List<ExposureRow> rows; // alphabetical by symbol
+    private final List<ExposureRow> rows;
 
     public CheckExposureBySecurityOutputData(
             String portfolioName,
@@ -26,14 +27,13 @@ public class CheckExposureBySecurityOutputData {
         this.rows = List.copyOf(rows);
     }
 
-    // Getters
     public String getPortfolioName() { return portfolioName; }
     public BigDecimal getTotalValue() { return totalValue; }
     public BigDecimal getCashBalance() { return cashBalance; }
     public BigDecimal getCashPercent() { return cashPercent; }
     public List<ExposureRow> getRows() { return rows; }
 
-    // One security's share of the portfolio, market value is negative for shorts
+    /** One security's share of the portfolio. Market value is negative for shorts. */
     public static final class ExposureRow {
         private final String symbol;
         private final PositionSide side;
@@ -53,7 +53,6 @@ public class CheckExposureBySecurityOutputData {
             this.percentOfPortfolio = percentOfPortfolio;
         }
 
-        // Getters
         public String getSymbol() { return symbol; }
         public PositionSide getSide() { return side; }
         public int getQuantity() { return quantity; }

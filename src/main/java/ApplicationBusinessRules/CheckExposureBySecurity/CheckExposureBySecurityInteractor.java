@@ -1,10 +1,13 @@
 package ApplicationBusinessRules.CheckExposureBySecurity;
 
-import ApplicationBusinessRules.PortfolioDataAccessInterface;
 import ApplicationBusinessRules.CheckExposureBySecurity.CheckExposureBySecurityOutputData.ExposureRow;
+import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;
+import ApplicationBusinessRules.PortfolioDataAccessInterface;
+import ApplicationBusinessRules.UseCaseInteractor.MarketDataException;
 import Entities.Portfolio;
 import Entities.Position;
 import Entities.PositionSide;
+
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.*;
@@ -12,17 +15,18 @@ import java.util.*;
 public class CheckExposureBySecurityInteractor implements CheckExposureBySecurityInputBoundary {
 
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+
     private final PortfolioDataAccessInterface portfolioDataAccess;
-    private final CurrentPriceInterface priceGateway;
+    private final MarketDataGateway marketData;
     private final CheckExposureBySecurityOutputBoundary outputBoundary;
 
     public CheckExposureBySecurityInteractor(
             PortfolioDataAccessInterface portfolioDataAccess,
-            CurrentPriceInterface priceGateway,
+            MarketDataGateway marketData,
             CheckExposureBySecurityOutputBoundary outputBoundary
     ) {
         this.portfolioDataAccess = Objects.requireNonNull(portfolioDataAccess);
-        this.priceGateway = Objects.requireNonNull(priceGateway);
+        this.marketData = Objects.requireNonNull(marketData);
         this.outputBoundary = Objects.requireNonNull(outputBoundary);
     }
 
@@ -38,18 +42,14 @@ public class CheckExposureBySecurityInteractor implements CheckExposureBySecurit
                     .orElseThrow(() -> new IllegalArgumentException(
                             "Portfolio not found: " + portfolioId));
 
-            // Price every position (including filtered out for time)
+            // Price every position (even filtered-out ones, since the total needs them)
             Map<String, BigDecimal> prices = new HashMap<>();
             Map<String, BigDecimal> values = new HashMap<>();
             BigDecimal positionsTotal = BigDecimal.ZERO;
 
             for (Position position : portfolio.getPositions().values()) {
-                double rawPrice = priceGateway.getCurrentPrice(position.getSymbol());
-                if (!(rawPrice > 0) || Double.isInfinite(rawPrice)) {
-                    throw new IllegalArgumentException(
-                            "No valid price available for " + position.getSymbol() + ".");
-                }
-                BigDecimal price = BigDecimal.valueOf(rawPrice);
+                BigDecimal price = BigDecimal.valueOf(
+                        marketData.getQuote(position.getSymbol()).getPrice());
                 BigDecimal value = price.multiply(BigDecimal.valueOf(position.getQuantity()));
                 if (position.getSide() == PositionSide.SHORT) {
                     value = value.negate();
@@ -90,7 +90,8 @@ public class CheckExposureBySecurityInteractor implements CheckExposureBySecurit
                     percentOf(cash, totalValue),
                     rows
             ));
-        } catch (IllegalArgumentException | IllegalStateException | NullPointerException e) {
+        } catch (MarketDataException | IllegalArgumentException | NullPointerException e) {
+            // MarketDataException messages are already written for the user
             outputBoundary.prepareFailView(e.getMessage());
         }
     }
