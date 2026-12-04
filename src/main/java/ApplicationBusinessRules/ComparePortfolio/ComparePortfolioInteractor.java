@@ -103,42 +103,34 @@ public class ComparePortfolioInteractor implements ComparePortfolioInputBoundary
             );
 
             int observations = commonDates.size();
-            if (metric == PortfolioMetric.JENSENS_ALPHA
+            if (metric != PortfolioMetric.TOTAL_RETURN
+                    && metric != PortfolioMetric.MAX_DRAWDOWN
                     && observations < 2) {
                 throw new IllegalArgumentException(
-                        "At least two return observations are required "
-                                + "for Jensen's alpha."
+                        "At least two return observations are required for " + metric + "."
                 );
             }
 
-            // Additional info for Jenson's Alpha
+            // Benchmark and risk-free data, only if the metric needs them
             Map<LocalDate, BigDecimal> benchmarkReturns = null;
             Map<LocalDate, BigDecimal> riskFreeReturns = null;
             String benchmarkSymbol = null;
 
-            if (metric == PortfolioMetric.JENSENS_ALPHA) {
+            if (metric.needsBenchmark()) {
                 benchmarkSymbol = inputData.getBenchmarkSymbol();
                 if (benchmarkSymbol == null || benchmarkSymbol.isBlank()) {
                     throw new IllegalArgumentException(
-                            "A benchmark symbol is required for Jensen's alpha."
+                            "A benchmark symbol is required for " + metric + "."
                     );
                 }
-                benchmarkReturns =
-                        performanceDataGateway.getBenchmarkDailyReturns(
-                                benchmarkSymbol,
-                                startDate,
-                                endDate
-                        );
-                riskFreeReturns =
-                        performanceDataGateway.getRiskFreeDailyReturns(
-                                startDate,
-                                endDate
-                        );
-                validateExternalReturns(
-                        benchmarkReturns,
-                        riskFreeReturns,
-                        commonDates
-                );
+                benchmarkReturns = performanceDataGateway.getBenchmarkDailyReturns(
+                        benchmarkSymbol, startDate, endDate);
+                validateExternalReturns(benchmarkReturns, commonDates, "benchmark");
+            }
+            if (metric.needsRiskFree()) {
+                riskFreeReturns = performanceDataGateway.getRiskFreeDailyReturns(
+                        startDate, endDate);
+                validateExternalReturns(riskFreeReturns, commonDates, "risk-free");
             }
 
             // Calculate selected metric for each portfolio
@@ -150,29 +142,24 @@ public class ComparePortfolioInteractor implements ComparePortfolioInputBoundary
                 Portfolio portfolio = entry.getValue();
                 BigDecimal metricValue;
 
-                switch (metric) {
-                    // Case-by-case
-                    case TOTAL_RETURN:
-                        metricValue = calculateTotalReturn(
-                                portfolioReturns.get(portfolioId),
-                                commonDates
-                        );
-                        break;
+                double[] rp = toArray(portfolioReturns.get(portfolioId), commonDates);
+                double[] rm = metric.needsBenchmark()
+                        ? toArray(benchmarkReturns, commonDates) : null;
+                double[] rf = metric.needsRiskFree()
+                        ? toArray(riskFreeReturns, commonDates) : null;
 
-                    case JENSENS_ALPHA:
-                        metricValue = calculateJensensAlpha(
-                                portfolioReturns.get(portfolioId),
-                                benchmarkReturns,
-                                riskFreeReturns,
-                                commonDates
-                        );
-                        break;
-
-                    default:
-                        throw new IllegalArgumentException(
-                                "Unsupported comparison metric: " + metric
-                        );
-                }
+                double value = switch (metric) {
+                    case TOTAL_RETURN -> totalReturn(rp);
+                    case VOLATILITY -> standardDeviation(rp) * Math.sqrt(TRADING_DAYS_PER_YEAR);
+                    case MAX_DRAWDOWN -> maxDrawdown(rp);
+                    case SHARPE_RATIO -> sharpe(rp, rf);
+                    case SORTINO_RATIO -> sortino(rp, rf);
+                    case BETA -> beta(rp, rm);
+                    case JENSENS_ALPHA -> jensensAlpha(rp, rm, rf);
+                    case TREYNOR_RATIO -> treynor(rp, rm, rf);
+                    case INFORMATION_RATIO -> informationRatio(rp, rm);
+                };
+                metricValue = BigDecimal.valueOf(value);
 
                 results.add(
                         new PortfolioMetricResult(
@@ -182,6 +169,11 @@ public class ComparePortfolioInteractor implements ComparePortfolioInputBoundary
                         )
                 );
             }
+
+            // Best first
+            Comparator<PortfolioMetricResult> order =
+                    Comparator.comparing(PortfolioMetricResult::getMetricValue);
+            results.sort(metric.isHigherBetter() ? order.reversed() : order);
 
             ComparePortfolioOutputData outputData =
                     new ComparePortfolioOutputData(
@@ -292,115 +284,121 @@ public class ComparePortfolioInteractor implements ComparePortfolioInputBoundary
     }
 
 
-    // Validate benchmark and risk-free returns
+    // Validate benchmark or risk-free returns
     private void validateExternalReturns(
-            Map<LocalDate, BigDecimal> benchmarkReturns,
-            Map<LocalDate, BigDecimal> riskFreeReturns,
-            Set<LocalDate> dates
-    ) {
-        Objects.requireNonNull(benchmarkReturns, "Benchmark returns are unavailable.");
-        Objects.requireNonNull(riskFreeReturns, "Risk-free returns are unavailable.");
-
-        for (LocalDate date : dates) {
-            if (!benchmarkReturns.containsKey(date) || !riskFreeReturns.containsKey(date)) {
-                throw new IllegalArgumentException("Missing benchmark or risk-free return for " + date);
-            }
-            Objects.requireNonNull(benchmarkReturns.get(date), "Benchmark return cannot be null.");
-            Objects.requireNonNull(riskFreeReturns.get(date), "Risk-free return cannot be null.");
-        }
-    }
-
-
-    // Total return
-    private BigDecimal calculateTotalReturn(
             Map<LocalDate, BigDecimal> returns,
-            Set<LocalDate> dates
+            Set<LocalDate> dates,
+            String label
     ) {
-
-        BigDecimal cumulativeGrowth = ONE;
-
+        Objects.requireNonNull(returns, "The " + label + " returns are unavailable.");
         for (LocalDate date : dates) {
-            // Compound individual daily returns.
-            cumulativeGrowth = cumulativeGrowth.multiply(
-                    ONE.add(returns.get(date)),
-                    MathContext.DECIMAL128
-            );
+            if (returns.get(date) == null) {
+                throw new IllegalArgumentException("Missing " + label + " return for " + date);
+            }
         }
-        return cumulativeGrowth.subtract(ONE);
     }
 
 
-    // Jensen's alpha
-    // TODO: Change format to be helpers in calculating sd, variance, covariance, etc to help with beta, alpha, etc
-    private BigDecimal calculateJensensAlpha(
-            Map<LocalDate, BigDecimal> portfolioReturns,
-            Map<LocalDate, BigDecimal> benchmarkReturns,
-            Map<LocalDate, BigDecimal> riskFreeReturns,
-            Set<LocalDate> dates
-    ) {
-
-        int n = dates.size();
-        double[] rp = new double[n];
-        double[] rm = new double[n];
-        double[] rf = new double[n];
-        int index = 0;
-
-        for (LocalDate date : dates) {
-            rp[index] = portfolioReturns.get(date).doubleValue();
-            rm[index] = benchmarkReturns.get(date).doubleValue();
-            rf[index] = riskFreeReturns.get(date).doubleValue();
-            index++;
+    // Metrics (inputs are daily returns)
+    private double totalReturn(double[] r) {
+        double growth = 1.0;
+        for (double x : r) {
+            growth *= 1.0 + x;
         }
+        return growth - 1.0;
+    }
 
-
-        // Calculate average daily returns.
-        double meanPortfolio = mean(rp);
-        double meanMarket = mean(rm);
-        double meanRiskFree = mean(rf);
-
-
-        // Calculate benchmark variance and portfolio/benchmark covariance.
-        double covariance = 0.0;
-        double marketVariance = 0.0;
-
-        for (int i = 0; i < n; i++) {
-            double marketDifference = rm[i] - meanMarket;
-            covariance +=
-                    (rp[i] - meanPortfolio) * marketDifference;
-            marketVariance +=
-                    marketDifference * marketDifference;
+    // Largest peak-to-trough fall, as a positive fraction
+    private double maxDrawdown(double[] r) {
+        double value = 1.0;
+        double peak = 1.0;
+        double worst = 0.0;
+        for (double x : r) {
+            value *= 1.0 + x;
+            peak = Math.max(peak, value);
+            worst = Math.max(worst, (peak - value) / peak);
         }
+        return worst;
+    }
 
-        covariance /= (n - 1);
-        marketVariance /= (n - 1);
+    private double sharpe(double[] rp, double[] rf) {
+        double[] excess = subtract(rp, rf);
+        return ratio(mean(excess), standardDeviation(excess))
+                * Math.sqrt(TRADING_DAYS_PER_YEAR);
+    }
 
-        if (marketVariance <= 0.0) {
-            throw new IllegalArgumentException(
-                    "Benchmark returns have zero variance; beta cannot be calculated."
-            );
+    // Like Sharpe, but only penalizes returns below the risk-free rate
+    private double sortino(double[] rp, double[] rf) {
+        double[] excess = subtract(rp, rf);
+        double sum = 0.0;
+        for (double x : excess) {
+            double shortfall = Math.min(x, 0.0);
+            sum += shortfall * shortfall;
         }
+        return ratio(mean(excess), Math.sqrt(sum / excess.length))
+                * Math.sqrt(TRADING_DAYS_PER_YEAR);
+    }
 
-        // Beta = Covariance(Rp, Rm) / Variance(Rm).
-        double beta = covariance / marketVariance;
+    private double beta(double[] rp, double[] rm) {
+        return ratio(covariance(rp, rm), covariance(rm, rm));
+    }
 
+    private double jensensAlpha(double[] rp, double[] rm, double[] rf) {
+        double dailyAlpha = mean(rp)
+                - (mean(rf) + beta(rp, rm) * (mean(rm) - mean(rf)));
+        return dailyAlpha * TRADING_DAYS_PER_YEAR;
+    }
 
-        // Jensen's alpha:
-        double dailyAlpha = meanPortfolio
-                - (meanRiskFree + beta * (meanMarket - meanRiskFree));
+    private double treynor(double[] rp, double[] rm, double[] rf) {
+        return ratio(mean(subtract(rp, rf)), beta(rp, rm)) * TRADING_DAYS_PER_YEAR;
+    }
 
-        // Annualize daily alpha using approximately 252 trading days.
-        double annualizedAlpha =
-                dailyAlpha * TRADING_DAYS_PER_YEAR;
-        return BigDecimal.valueOf(annualizedAlpha);
+    private double informationRatio(double[] rp, double[] rm) {
+        double[] active = subtract(rp, rm);
+        return ratio(mean(active), standardDeviation(active))
+                * Math.sqrt(TRADING_DAYS_PER_YEAR);
     }
 
 
     // Helpers
-    private double mean(double[] values) {
-        double sum = 0.0;
-        for (double value : values) {
-            sum += value;
+    private double[] toArray(Map<LocalDate, BigDecimal> series, Set<LocalDate> dates) {
+        return dates.stream().mapToDouble(d -> series.get(d).doubleValue()).toArray();
+    }
+
+    private double[] subtract(double[] a, double[] b) {
+        double[] result = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            result[i] = a[i] - b[i];
         }
-        return sum / values.length;
+        return result;
+    }
+
+    private double mean(double[] values) {
+        return Arrays.stream(values).average().orElse(0.0);
+    }
+
+    // Sample covariance
+    private double covariance(double[] a, double[] b) {
+        double meanA = mean(a);
+        double meanB = mean(b);
+        double sum = 0.0;
+        for (int i = 0; i < a.length; i++) {
+            sum += (a[i] - meanA) * (b[i] - meanB);
+        }
+        return sum / (a.length - 1);
+    }
+
+    private double standardDeviation(double[] values) {
+        return Math.sqrt(covariance(values, values));
+    }
+
+    // Tolerance catches floating-point noise in a "zero" denominator
+    private double ratio(double numerator, double denominator) {
+        if (Math.abs(denominator) < 1e-12) {
+            throw new IllegalArgumentException(
+                    "Metric is undefined for this data (zero denominator)."
+            );
+        }
+        return numerator / denominator;
     }
 }

@@ -1,10 +1,10 @@
 package ApplicationBusinessRules.InputData;
 
-public class StringInput {
+public class SearchStringInput {
 
     private final String input;
 
-    public StringInput(String input) {
+    public SearchStringInput(String input) {
         String trimmed = input.trim();
         if (trimmed.matches("\\d+")) { // if the string is just numbers
             this.input = "";

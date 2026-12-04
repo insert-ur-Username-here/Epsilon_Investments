@@ -18,6 +18,14 @@ import FrameworksAndDrivers.View.ChartView;
 import FrameworksAndDrivers.View.OrderView;
 import FrameworksAndDrivers.View.ViewInterface;
 import InterfaceAdapter.Controller.ChartController;
+import Entities.PortfolioSnapshot;
+import FrameworksAndDrivers.DataAccess.SussyPortfolio;
+import FrameworksAndDrivers.DataAccess.SussyStock;
+import FrameworksAndDrivers.Database.PortfolioDataStorage;
+import FrameworksAndDrivers.View.Components.AppScreen;
+import FrameworksAndDrivers.View.Components.SidebarPanel;
+import java.util.List;
+import FrameworksAndDrivers.View.*;
 import InterfaceAdapter.Controller.LimitOrderController;
 import InterfaceAdapter.Controller.MarketOrderController;
 import InterfaceAdapter.Presenter.ExitChartPresenter;
@@ -28,6 +36,11 @@ import InterfaceAdapter.ViewModel.ChartViewModel;
 import InterfaceAdapter.ViewModel.OrderViewModel;
 
 import javax.swing.*;
+import java.awt.*;
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.stream.Collectors;
 
 public class EpsilonInvestments {
 
@@ -38,26 +51,22 @@ public class EpsilonInvestments {
     private ViewInterface orderView; // TODO:
 
     public void start() {
-        System.out.println("EpsilonInvestments.start() called"); // marker
-
-        myFrame = new JFrame("Epsilon Investments");
+        JFrame myFrame = new JFrame("Epsilon Investments");
         myFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        myFrame.setSize(width, height);
+        myFrame.setPreferredSize(new Dimension(width, height));
         myFrame.setResizable(false);
-        myFrame.setLocationRelativeTo(null);
-        myFrame.setVisible(true); // window first, so something always appears
 
-        try {
-            buildOrders();
-            showChart();
-            System.out.println("Startup finished");
-        } catch (RuntimeException | LinkageError e) {
-            // Last-resort handler for startup. LinkageError covers missing libraries (e.g. JFreeChart)
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(myFrame, "Startup failed: " + e,
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
+        // First screen
+        SidebarPanel sidebar = new SidebarPanel(
+                AppScreen.PORTFOLIO,
+                screen -> handleNavigate(toPage(screen), null));
+        AccountView accountView = new AccountView(sidebar);
+        accountView.draw(myFrame);
+        accountView.draw(myFrame);
+
+        myFrame.pack();
+        myFrame.setLocationRelativeTo(null);
+        myFrame.setVisible(true);
 
     private void buildOrders() {
         OrderViewModel orderViewModel = new OrderViewModel();
@@ -97,6 +106,61 @@ public class EpsilonInvestments {
         myFrame.revalidate();
         myFrame.repaint();
 
-        chartView.open("AAPL", "Apple Inc.");
+        // Storage
+        PortfolioDataStorage storage =
+                new PortfolioDataStorage(Path.of("data", "portfolios.json"));
+
+        storage.findAll().stream().findFirst().ifPresent(portfolio -> {
+            accountView.setPortfolioName(portfolio.getPortfolioName());
+            accountView.setPortfolioValue(portfolio.getPortfolioValue());
+
+            List<PortfolioSnapshot> history =
+                    new ArrayList<>(portfolio.getDailySnapshots().values());
+
+            accountView.setEquityHistory(history.stream()
+                    .map(PortfolioSnapshot::getPortfolioValue)
+                    .collect(Collectors.toList()));
+
+            // Change since the first snapshot, excluding deposits and withdrawals
+            BigDecimal change = BigDecimal.ZERO;
+            for (int i = 1; i < history.size(); i++) {
+                change = change.add(history.get(i).getDailyProfitLoss(history.get(i - 1)));
+            }
+            accountView.setTotalChange(change);
+        });
+        // Set everything visible (why did you guys forget this)
+        myFrame.setVisible(true);
+    }
+
+    // To be continued, more parameters to be added if needed and calls to the appropriate Navigator objects
+    public void handleNavigate(Page page, String symbol) {
+        if (page == null) {
+            return;
+        }
+
+        if (page == Page.SEARCH || page == Page.NEWS) {
+            SearcherNavigator searcherNavigator = new SearcherNavigator();
+            searcherNavigator.navigateTo(page, symbol);
+        } else if (page == Page.PORTFOLIO) {
+            // TODO
+        } else if (page == Page.STOCKS) {
+            // TODO
+        } else if (page == Page.MANAGE) {
+            // TODO
+        } else if (page == Page.TRANSACTIONS) {
+            // TODO
+        }
+    }
+
+    // Helper
+    private static Page toPage(AppScreen screen) {
+        switch (screen) {
+            case PORTFOLIO: return Page.PORTFOLIO;
+            case STOCKS:    return Page.STOCKS;
+            case NEWS:      return Page.NEWS;
+            case SEARCH:    return Page.SEARCH;
+            case MANAGE:    return Page.MANAGE;
+            default:        return null;   // handleNavigate ignores null
+        }
     }
 }

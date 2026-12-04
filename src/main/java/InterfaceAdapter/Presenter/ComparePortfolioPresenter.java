@@ -4,6 +4,7 @@ import ApplicationBusinessRules.ComparePortfolio.*;
 import InterfaceAdapter.ViewModel.*;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 
 public class ComparePortfolioPresenter
@@ -28,8 +29,10 @@ public class ComparePortfolioPresenter
         for (PortfolioMetricResult result : outputData.getResults()) {
 
             // Convert decimal return/alpha into percentage
-            BigDecimal percentage = result.getMetricValue().multiply(new BigDecimal("100"));
-            String formattedValue = percentage.toPlainString() + "%";
+            BigDecimal value = result.getMetricValue();
+            String formattedValue = outputData.getMetric().isPercentage()
+                    ? value.movePointRight(2).setScale(2, RoundingMode.HALF_UP) + "%"
+                    : value.setScale(2, RoundingMode.HALF_UP).toString();
 
             rows.add(
                     new ComparisonRowViewModel(
