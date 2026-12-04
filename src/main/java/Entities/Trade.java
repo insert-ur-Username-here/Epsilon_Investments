@@ -30,11 +30,24 @@ public final class Trade {
         this.timestamp = timestamp;
     }
 
-    /** Getters */
-    public String getSymbol() { return symbol; }
-    public double getPrice()  { return price; }
-    public long getVolume()   { return volume; }
-    public long getTimestamp() { return timestamp; }
+    /**
+     * Getters
+     */
+    public String getSymbol() {
+        return symbol;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public long getVolume() {
+        return volume;
+    }
+
+    public long getTimestamp() {
+        return timestamp;
+    }
 
     @Override
     public String toString() {

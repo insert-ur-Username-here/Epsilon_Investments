@@ -1,15 +1,14 @@
-package ApplicationBusinessRules.InputBoundary;
+package ApplicationBusinessRules.InputData;
 
 public class StringInput {
 
-    private String input;
+    private final String input;
 
     public StringInput(String input) {
         String trimmed = input.trim();
-        if(trimmed.matches("\\d+")) { // if the string is just numbers
+        if (trimmed.matches("\\d+")) { // if the string is just numbers
             this.input = "";
-        }
-        else {
+        } else {
             this.input = trimmed;
         }
     }

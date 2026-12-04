@@ -20,7 +20,9 @@ public final class SimpleMovingAverage implements Indicator {
         this.period = period;
     }
 
-    /** Getter */
+    /**
+     * Getter
+     */
     public int getPeriod() {
         return period;
     }

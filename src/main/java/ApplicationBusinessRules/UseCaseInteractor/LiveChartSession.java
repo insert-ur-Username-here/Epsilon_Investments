@@ -33,7 +33,9 @@ public final class LiveChartSession {
         this.quote = quote;
     }
 
-    /** Builds a session from freshly fetched REST data. */
+    /**
+     * Builds a session from freshly fetched REST data.
+     */
     public static LiveChartSession start(CandleSeries fetched, Quote quote, int maxCandles) {
         if (fetched == null) {
             throw new IllegalArgumentException("Candles are required");
@@ -73,7 +75,9 @@ public final class LiveChartSession {
                 history.lastN(maxCandles), current, quote);
     }
 
-    /** Called from the stream thread for every trade. */
+    /**
+     * Called from the stream thread for every trade.
+     */
     public synchronized void onTrade(Trade trade) {
         if (!trade.getSymbol().equals(symbol)) {
             return;                                           // not our symbol
@@ -89,7 +93,9 @@ public final class LiveChartSession {
         quote = quote.withTrade(trade);
     }
 
-    /** Immutable series: finished candles plus the forming candle as the last bar. */
+    /**
+     * Immutable series: finished candles plus the forming candle as the last bar.
+     */
     public synchronized CandleSeries snapshot() {
         return history.append(current.toCandle());
     }
@@ -98,6 +104,11 @@ public final class LiveChartSession {
         return quote;
     }
 
-    public String getSymbol() { return symbol; }              // final fields, no lock needed
-    public TimeFrame getTimeFrame() { return timeframe; }
+    public String getSymbol() {
+        return symbol;
+    }              // final fields, no lock needed
+
+    public TimeFrame getTimeFrame() {
+        return timeframe;
+    }
 }

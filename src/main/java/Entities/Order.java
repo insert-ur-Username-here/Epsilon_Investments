@@ -78,28 +78,23 @@ public abstract class Order implements Cloneable {
     }
 
     // Getters
-    public String getCompany()
-    {
+    public String getCompany() {
         return company;
     }
 
-    public String getBuyOrSell()
-    {
+    public String getBuyOrSell() {
         return buyOrSell;
     }
 
-    public int getQuantity()
-    {
+    public int getQuantity() {
         return quantity;
     }
 
-    public int getFilledQuantity()
-    {
+    public int getFilledQuantity() {
         return filledQuantity;
     }
 
-    public BigDecimal getPrice()
-    {
+    public BigDecimal getPrice() {
         return price;
     }
 

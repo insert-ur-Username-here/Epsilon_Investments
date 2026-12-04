@@ -19,8 +19,7 @@ public class MarketOrderUseCase implements MarketOrderInputBoundary {
 
     public MarketOrderUseCase(MarketOrderOutputBoundary presenter,
                               PortfolioDataAccessInterface portfolioDataAccessInterface,
-                              StockDataAccessInterface stockDataAccessInterface)
-    {
+                              StockDataAccessInterface stockDataAccessInterface) {
         this.presenter = presenter;
         this.portfolioDataAccessInterface = portfolioDataAccessInterface;
         this.stockDataAccessInterface = stockDataAccessInterface;

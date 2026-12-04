@@ -1,3 +1,5 @@
+package View.Application;
+
 import ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface;
 import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
 import ApplicationBusinessRules.UseCaseInteractor.ExecuteOrderUseCase;
@@ -47,13 +49,13 @@ public class EpsilonInvestments {
         // Packing the Frame
         myFrame.pack();
 
-        // Order View Use Case
+        // Setting everything up
         OrderViewModel orderViewModel = new OrderViewModel();
 
         MarketOrderPresenter marketOrderPresenter = new MarketOrderPresenter(orderViewModel);
         LimitOrderPresenter limitOrderPresenter = new LimitOrderPresenter(orderViewModel);
 
-        MarketOrderUseCase marketOrderUseCase = new MarketOrderUseCase(marketOrderPresenter, portfolioDataAccess, stockDataAccess);
+        MarketOrderUseCase marketOrderUseCase = new MarketOrderUseCase(marketOrderPresenter, portfolioDataAccess, new SussyStock());
         LimitOrderUseCase limitOrderUseCase = new LimitOrderUseCase(limitOrderPresenter, portfolioDataAccess);
 
         MarketOrderController marketOrderController = new MarketOrderController(marketOrderUseCase);

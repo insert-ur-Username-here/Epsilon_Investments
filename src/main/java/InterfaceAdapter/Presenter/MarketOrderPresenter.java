@@ -8,8 +8,7 @@ public class MarketOrderPresenter implements MarketOrderOutputBoundary {
 
     private final OrderViewModel viewModel;
 
-    public MarketOrderPresenter(OrderViewModel viewModel)
-    {
+    public MarketOrderPresenter(OrderViewModel viewModel) {
         this.viewModel = viewModel;
     }
 
@@ -35,8 +34,7 @@ public class MarketOrderPresenter implements MarketOrderOutputBoundary {
     }
 
     @Override
-    public void failView(MarketOrderOutputData outputData)
-    {
+    public void failView(MarketOrderOutputData outputData) {
         viewModel.setSuccess(false);
 
         viewModel.setDetailsText("The order could not be completed.");

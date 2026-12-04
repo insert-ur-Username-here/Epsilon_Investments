@@ -10,6 +10,8 @@ public class ChangeTimeFrameInputData {
         this.timeFrame = timeFrame;   // null is allowed; the interactor presents a friendly message
     }
 
-    public TimeFrame getTimeFrame() { return timeFrame; }
+    public TimeFrame getTimeFrame() {
+        return timeFrame;
+    }
 
 }

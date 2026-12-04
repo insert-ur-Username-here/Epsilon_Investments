@@ -11,8 +11,7 @@ public class MarketOrderOutputData {
     private BigDecimal price;
     private BigDecimal newCashBalance;
 
-    public MarketOrderOutputData(boolean success, String company, String buyOrSell, int quantity, BigDecimal price, BigDecimal newCashBalance)
-    {
+    public MarketOrderOutputData(boolean success, String company, String buyOrSell, int quantity, BigDecimal price, BigDecimal newCashBalance) {
         this.success = success;
         this.company = company;
         this.buyOrSell = buyOrSell;
@@ -21,38 +20,31 @@ public class MarketOrderOutputData {
         this.newCashBalance = newCashBalance;
     }
 
-    public MarketOrderOutputData(boolean success)
-    {
+    public MarketOrderOutputData(boolean success) {
         this.success = success;
     }
 
-    public boolean getSuccess()
-    {
+    public boolean getSuccess() {
         return this.success;
     }
 
-    public String getCompany()
-    {
+    public String getCompany() {
         return this.company;
     }
 
-    public String getBuyOrSell()
-    {
+    public String getBuyOrSell() {
         return this.buyOrSell;
     }
 
-    public int getQuantity()
-    {
+    public int getQuantity() {
         return this.quantity;
     }
 
-    public BigDecimal getPrice()
-    {
+    public BigDecimal getPrice() {
         return this.price;
     }
 
-    public BigDecimal getNewCashBalance()
-    {
+    public BigDecimal getNewCashBalance() {
         return this.newCashBalance;
     }
 }

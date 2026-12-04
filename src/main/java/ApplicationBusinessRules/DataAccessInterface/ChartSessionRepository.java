@@ -11,7 +11,9 @@ public interface ChartSessionRepository {
 
     void save(ActiveChart chart);
 
-    /** The active chart, or null if none has been loaded. */
+    /**
+     * The active chart, or null if none has been loaded.
+     */
     ActiveChart current();
 
     void clear();

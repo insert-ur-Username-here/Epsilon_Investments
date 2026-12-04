@@ -20,7 +20,6 @@ public class Searcher {
     private static final Pattern SYMBOL_PATTERN = Pattern.compile("\"symbol\"\\s*:\\s*\"([^\"]+)\"");
 
 
-
     // URI.create(...) converts a string to a URI object that HttpRequest uses.
     // .header(...) adds the authentication header to the http request.
     // .build builds up the http request.
@@ -28,7 +27,7 @@ public class Searcher {
     // HttpResponse.BodyHandlers.ofString() to convert the response to a String, without this the code will not compile.
     // .body extracts the String from HttpResponse to return it.
     private static String get(String path) throws Exception {
-        HttpRequest request =  HttpRequest.newBuilder(URI.create(BASE_PATH + path)).header("X-Finnhub-Token", KEY)
+        HttpRequest request = HttpRequest.newBuilder(URI.create(BASE_PATH + path)).header("X-Finnhub-Token", KEY)
                 .build();
 
         return CLIENT.send(request, HttpResponse.BodyHandlers.ofString()).body();
@@ -39,6 +38,7 @@ public class Searcher {
     public static String getMarketNews(String category) throws Exception {
         return get("/news?category=" + URLEncoder.encode(category.trim().toLowerCase(), StandardCharsets.UTF_8));
     }
+
     // returns the input company news.
     public static String getCompanyNews(String input) throws Exception {
         String symbol = searchSymbol(input);
@@ -49,24 +49,25 @@ public class Searcher {
     // returns the sentiment value of an input company.
     public static double getSentiment(String input) throws Exception {
         String symbol = searchSymbol(input);
-        String data =  get("/stock/insider-sentiment?symbol=" + URLEncoder.encode(symbol, StandardCharsets.UTF_8)
+        String data = get("/stock/insider-sentiment?symbol=" + URLEncoder.encode(symbol, StandardCharsets.UTF_8)
                 + "&from=" + FROM + "&to=" + TO);
 
         return CalculateSentiment(data);
     }
 
     // returns the average sentiment value of a company given its data as input.
-   public static double CalculateSentiment(String data) {
-       Matcher m = MSPR_PATTERN.matcher(data);
-       double sum = 0;
-       int count = 0;
+    public static double CalculateSentiment(String data) {
+        Matcher m = MSPR_PATTERN.matcher(data);
+        double sum = 0;
+        int count = 0;
 
-       while (m.find()) {
-           sum += Double.parseDouble(m.group(1));
-           count++;
-       }
-       return count == 0 ? 0.0 : sum / count;
+        while (m.find()) {
+            sum += Double.parseDouble(m.group(1));
+            count++;
+        }
+        return count == 0 ? 0.0 : sum / count;
     }
+
     // Finds the matching ticker of the input.
     public static String searchSymbol(String input) throws Exception {
         if (input == null || input.isBlank()) {
@@ -74,11 +75,11 @@ public class Searcher {
         }
 
         String trimmed = input.trim();
-        String result = get ("/search?q=" + URLEncoder.encode(trimmed, StandardCharsets.UTF_8));
+        String result = get("/search?q=" + URLEncoder.encode(trimmed, StandardCharsets.UTF_8));
         String candidate = null;
 
         Matcher m = SYMBOL_PATTERN.matcher(result);
-        while(m.find()) {
+        while (m.find()) {
             String symbol = m.group(1).trim();
             if (candidate == null) {
                 candidate = symbol;
@@ -88,7 +89,7 @@ public class Searcher {
             }
         }
 
-        if (candidate != null ) {
+        if (candidate != null) {
             return candidate;
         }
         throw new IllegalArgumentException("No matching ticker found for: " + input);

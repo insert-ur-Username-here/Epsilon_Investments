@@ -1,4 +1,4 @@
 package ApplicationBusinessRules.OutputBoundary;
 
-public interface OutputBoundary {
+public interface ActiveChartOutputBoundary {
 }

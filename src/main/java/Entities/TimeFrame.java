@@ -17,17 +17,23 @@ public enum TimeFrame {
         this.seconds = seconds;
     }
 
-    /** Length of one candle, in seconds. */
+    /**
+     * Length of one candle, in seconds.
+     */
     public long getSeconds() {
         return seconds;
     }
 
-    /** Length of the candle, as a String. */
+    /**
+     * Length of the candle, as a String.
+     */
     public String getDisplayName() {
         return displayName;
     }
 
-    /** Controls how the value appears in a JComboBox or when printed. */
+    /**
+     * Controls how the value appears in a JComboBox or when printed.
+     */
     @Override
     public String toString() {
         return displayName;
