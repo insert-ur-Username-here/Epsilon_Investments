@@ -2,7 +2,7 @@ package ApplicationBusinessRules.DataAccessInterface;
 
 import Entities.Portfolio;
 
-public interface PortfolioDataAccessInterface {
+public interface PortfolioGetSetDataAccessInterface {
 
     Portfolio getPortfolio();
 
