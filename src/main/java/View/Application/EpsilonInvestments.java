@@ -29,6 +29,7 @@ import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -215,26 +216,24 @@ public class EpsilonInvestments {
                 );
 
         // --------------------------------------------------
-        // Initial Portfolio
+        // Load saved portfolios
         // --------------------------------------------------
 
-        Portfolio initialPortfolio =
-                activePortfolioAccess.getPortfolio();
+        // Load all portfolios from persistent storage.
+        List<StartView.PortfolioItem> portfolioItems =
+                new ArrayList<>();
 
-        if (initialPortfolio != null) {
-
-            portfolioStorage.save(initialPortfolio);
-
-            startView.setPortfolios(
-                    List.of(
-                            new StartView.PortfolioItem(
-                                    initialPortfolio.getPortfolioId(),
-                                    initialPortfolio.getPortfolioName(),
-                                    initialPortfolio.getPortfolioValue()
-                            )
+        for (Portfolio portfolio : portfolioStorage.findAll()) {
+            portfolioItems.add(
+                    new StartView.PortfolioItem(
+                            portfolio.getPortfolioId(),
+                            portfolio.getPortfolioName(),
+                            portfolio.getPortfolioValue()
                     )
             );
         }
+
+        startView.setPortfolios(portfolioItems);
 
         // --------------------------------------------------
         // Active Portfolio Tracking
@@ -305,7 +304,15 @@ public class EpsilonInvestments {
 
         myFrame.addWindowListener(new WindowAdapter() {
             @Override
-            public void windowClosed(WindowEvent event) {
+            public void windowClosing(WindowEvent event) {
+                UUID portfolioId = activePortfolioId.get();
+                if (portfolioId != null) {
+                    Portfolio active = activePortfolioAccess.getPortfolio();
+                    if (active != null &&
+                            portfolioId.equals(active.getPortfolioId())) {
+                        portfolioStorage.save(active);
+                    }
+                }
                 orderTimer.stop();
             }
         });
