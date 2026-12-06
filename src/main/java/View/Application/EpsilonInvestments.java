@@ -19,7 +19,6 @@ import FrameworksAndDrivers.DataAccess.SussyStock;
 import FrameworksAndDrivers.Database.PortfolioDataStorage;
 import FrameworksAndDrivers.View.*;
 import FrameworksAndDrivers.View.Components.AppScreen;
-import FrameworksAndDrivers.View.Components.SidebarPanel;
 
 import InterfaceAdapter.Controller.*;
 import InterfaceAdapter.Presenter.*;
@@ -34,6 +33,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
+import java.util.function.Consumer;
 
 import static FrameworksAndDrivers.View.ChartView.toPage;
 
@@ -192,12 +192,7 @@ public class EpsilonInvestments {
                 deletePortfolioViewModel
         );
 
-        AccountView accountView = new AccountView(
-                new SidebarPanel(
-                        AppScreen.PORTFOLIO,
-                        screen -> handleNavigate(toPage(screen), null)
-                )
-        );
+        AccountView accountView = new AccountView();
 
         // --------------------------------------------------
         // Execute Orders
@@ -250,20 +245,29 @@ public class EpsilonInvestments {
 
         Supplier<UUID> currentPortfolio =
                 activePortfolioId::get;
+        MenuView menuView = new MenuView();
+
+        Consumer<AppScreen> appNavigator = screen -> {
+            if (screen == AppScreen.MENU) {
+                menuView.draw(myFrame);
+            } else {
+                handleNavigate(toPage(screen), null);
+            }
+        };
 
         // --------------------------------------------------
         // Views Using Controllers
         // --------------------------------------------------
 
         ExposureView exposureView = new ExposureView(
-                screen -> handleNavigate(toPage(screen), null),
+                appNavigator,
                 exposureController,
                 exposureViewModel,
                 currentPortfolio
         );
 
         PortfolioStatsView statsView = new PortfolioStatsView(
-                screen -> handleNavigate(toPage(screen), null),
+                appNavigator,
                 statsController,
                 statsViewModel,
                 currentPortfolio
@@ -310,8 +314,6 @@ public class EpsilonInvestments {
         // Menu
         // --------------------------------------------------
 
-        MenuView menuView = new MenuView();
-
         menuView.setBackListener(e -> {
 
             orderTimer.stop();
@@ -328,9 +330,9 @@ public class EpsilonInvestments {
             startView.draw(myFrame);
         });
 
-        menuView.setPortfolioListener(
-                e -> myFrame.getContentPane().removeAll()
-        );
+        menuView.setPortfolioListener(e -> {
+            statsView.draw(myFrame);
+        });
 
         menuView.setStocksListener(
                 e -> myFrame.getContentPane().removeAll()

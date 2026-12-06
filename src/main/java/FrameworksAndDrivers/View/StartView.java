@@ -8,7 +8,6 @@ import java.beans.PropertyChangeListener;
 import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.List;
-import java.util.ArrayList;
 import java.util.Objects;
 import FrameworksAndDrivers.View.ViewInterface;
 import InterfaceAdapter.Controller.CreatePortfolioController;
@@ -85,18 +84,15 @@ public class StartView implements ViewInterface {
 
         // Listen for updates from DeletePortfolioPresenter.
         this.deleteViewModel.addPropertyChangeListener(
-                new PropertyChangeListener() {
-                    @Override
-                    public void propertyChange(PropertyChangeEvent event) {
-                        if ("success".equals(event.getPropertyName())
-                                && deleteViewModel.isSuccess()) {
-                            runOnEDT(() -> removeDeletedPortfolio());
-                        }
-                        if ("message".equals(event.getPropertyName())) {
-                            runOnEDT(() ->
-                                    statusLabel.setText(deleteViewModel.getMessage())
-                            );
-                        }
+                event -> {
+                    if ("success".equals(event.getPropertyName())
+                            && deleteViewModel.isSuccess()) {
+                        runOnEDT(() -> removeDeletedPortfolio());
+                    }
+                    if ("message".equals(event.getPropertyName())) {
+                        runOnEDT(() ->
+                                statusLabel.setText(deleteViewModel.getMessage())
+                        );
                     }
                 }
         );
@@ -125,7 +121,6 @@ public class StartView implements ViewInterface {
         };
         background.setBounds(0, 0, myFrame.getContentPane().getWidth(), myFrame.getContentPane().getHeight()
         );
-        myFrame.add(background);
 
         // Portfolio list.
         portfolioList = new JList<>(portfolioModel);

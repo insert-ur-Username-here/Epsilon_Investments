@@ -14,7 +14,7 @@ public class SidebarPanel extends JPanel {
 
     private static final AppScreen[] ITEMS = {
             AppScreen.PORTFOLIO, AppScreen.STOCKS, AppScreen.NEWS,
-            AppScreen.SEARCH, AppScreen.MANAGE
+            AppScreen.SEARCH, AppScreen.MANAGE, AppScreen.MENU
     };
 
     /** No page highlighted. Kept so existing callers still compile. */
@@ -27,7 +27,7 @@ public class SidebarPanel extends JPanel {
      * navigator: called with the screen the user clicked.
      */
     public SidebarPanel(AppScreen active, Consumer<AppScreen> navigator) {
-        setLayout(new GridLayout(8, 1, 5, 5));
+        setLayout(new GridLayout(ITEMS.length, 1, 5, 5));
         setPreferredSize(new Dimension(180, 0));
 
         for (AppScreen screen : ITEMS) {
@@ -53,6 +53,7 @@ public class SidebarPanel extends JPanel {
 
     private static String label(AppScreen screen) {
         switch (screen) {
+            case MENU:      return "Menu";
             case PORTFOLIO: return "Portfolio";
             case STOCKS:    return "Stocks";
             case NEWS:      return "News";

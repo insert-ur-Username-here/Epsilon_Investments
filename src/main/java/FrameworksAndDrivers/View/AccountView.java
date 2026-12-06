@@ -1,7 +1,5 @@
 package FrameworksAndDrivers.View;
 
-import FrameworksAndDrivers.View.Components.SidebarPanel;
-
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -13,7 +11,6 @@ import java.util.Objects;
 
 public class AccountView implements ViewInterface {
 
-    private final SidebarPanel sidebar;
     private final JLabel portfolioNameLabel;
     private final JLabel equityLabel;
     private final JLabel changeLabel;
@@ -26,9 +23,7 @@ public class AccountView implements ViewInterface {
 
     // Constructor
 
-    public AccountView(SidebarPanel sidebar) {
-
-        this.sidebar = Objects.requireNonNull(sidebar);
+    public AccountView() {
 
         portfolioNameLabel = new JLabel("My Portfolio");
         equityLabel = new JLabel("$0.00");
@@ -59,10 +54,6 @@ public class AccountView implements ViewInterface {
         statsButton.addActionListener(e -> onStats.run());
     }
 
-    public JComponent getRootForDialogs() {          // parent for the cash dialog
-        return sidebar;
-    }
-
     // --------------------------------------------------
     // Draw
     // --------------------------------------------------
@@ -72,9 +63,6 @@ public class AccountView implements ViewInterface {
 
         // Root panel
         JPanel root = new JPanel(new BorderLayout());
-
-        // Sidebar
-        root.add(sidebar, BorderLayout.WEST);
 
 
         // Main content
