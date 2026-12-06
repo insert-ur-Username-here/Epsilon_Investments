@@ -37,14 +37,43 @@ public class CheckPortfolioStatsByTimeOutputData {
     }
 
     // Getters
-    public String getPortfolioName() { return portfolioName; }
-    public StatsTimeRange getRange() { return range; }
-    public LocalDate getStartDate() { return startDate; }
-    public LocalDate getEndDate() { return endDate; }
-    public BigDecimal getStartValue() { return startValue; }
-    public BigDecimal getEndValue() { return endValue; }
-    public BigDecimal getProfitLoss() { return profitLoss; }
-    public BigDecimal getPercentReturn() { return percentReturn; }
-    public List<LocalDate> getDates() { return dates; }
-    public List<BigDecimal> getValues() { return values; }
+    public String getPortfolioName() {
+        return portfolioName;
+    }
+
+    public StatsTimeRange getRange() {
+        return range;
+    }
+
+    public LocalDate getStartDate() {
+        return startDate;
+    }
+
+    public LocalDate getEndDate() {
+        return endDate;
+    }
+
+    public BigDecimal getStartValue() {
+        return startValue;
+    }
+
+    public BigDecimal getEndValue() {
+        return endValue;
+    }
+
+    public BigDecimal getProfitLoss() {
+        return profitLoss;
+    }
+
+    public BigDecimal getPercentReturn() {
+        return percentReturn;
+    }
+
+    public List<LocalDate> getDates() {
+        return dates;
+    }
+
+    public List<BigDecimal> getValues() {
+        return values;
+    }
 }

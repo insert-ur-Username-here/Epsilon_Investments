@@ -20,11 +20,7 @@ public class CheckExposureBySecurityInteractor implements CheckExposureBySecurit
     private final MarketDataGateway marketData;
     private final CheckExposureBySecurityOutputBoundary outputBoundary;
 
-    public CheckExposureBySecurityInteractor(
-            PortfolioDataAccessInterface portfolioDataAccess,
-            MarketDataGateway marketData,
-            CheckExposureBySecurityOutputBoundary outputBoundary
-    ) {
+    public CheckExposureBySecurityInteractor(PortfolioDataAccessInterface portfolioDataAccess, MarketDataGateway marketData, CheckExposureBySecurityOutputBoundary outputBoundary) {
         this.portfolioDataAccess = Objects.requireNonNull(portfolioDataAccess);
         this.marketData = Objects.requireNonNull(marketData);
         this.outputBoundary = Objects.requireNonNull(outputBoundary);
@@ -36,11 +32,8 @@ public class CheckExposureBySecurityInteractor implements CheckExposureBySecurit
             if (inputData == null) {
                 throw new IllegalArgumentException("Exposure input cannot be null.");
             }
-            UUID portfolioId = Objects.requireNonNull(
-                    inputData.getPortfolioId(), "Portfolio ID cannot be null.");
-            Portfolio portfolio = portfolioDataAccess.findById(portfolioId)
-                    .orElseThrow(() -> new IllegalArgumentException(
-                            "Portfolio not found: " + portfolioId));
+            UUID portfolioId = Objects.requireNonNull(inputData.getPortfolioId(), "Portfolio ID cannot be null.");
+            Portfolio portfolio = portfolioDataAccess.findById(portfolioId).orElseThrow(() -> new IllegalArgumentException("Portfolio not found: " + portfolioId));
 
             // Price every position (even filtered-out ones, since the total needs them)
             Map<String, BigDecimal> prices = new HashMap<>();
@@ -48,8 +41,7 @@ public class CheckExposureBySecurityInteractor implements CheckExposureBySecurit
             BigDecimal positionsTotal = BigDecimal.ZERO;
 
             for (Position position : portfolio.getPositions().values()) {
-                BigDecimal price = BigDecimal.valueOf(
-                        marketData.getQuote(position.getSymbol()).getPrice());
+                BigDecimal price = BigDecimal.valueOf(marketData.getQuote(position.getSymbol()).getPrice());
                 BigDecimal value = price.multiply(BigDecimal.valueOf(position.getQuantity()));
                 if (position.getSide() == PositionSide.SHORT) {
                     value = value.negate();
@@ -63,8 +55,7 @@ public class CheckExposureBySecurityInteractor implements CheckExposureBySecurit
             BigDecimal totalValue = cash.add(positionsTotal);
 
             // Search filter (blank = everything)
-            String query = inputData.getSearchQuery() == null
-                    ? "" : inputData.getSearchQuery().trim().toUpperCase();
+            String query = inputData.getSearchQuery() == null ? "" : inputData.getSearchQuery().trim().toUpperCase();
 
             List<ExposureRow> rows = new ArrayList<>();
             for (Position position : portfolio.getPositions().values()) {
@@ -72,24 +63,11 @@ public class CheckExposureBySecurityInteractor implements CheckExposureBySecurit
                     continue;
                 }
                 BigDecimal value = values.get(position.getSymbol());
-                rows.add(new ExposureRow(
-                        position.getSymbol(),
-                        position.getSide(),
-                        position.getQuantity(),
-                        prices.get(position.getSymbol()),
-                        value,
-                        percentOf(value, totalValue)
-                ));
+                rows.add(new ExposureRow(position.getSymbol(), position.getSide(), position.getQuantity(), prices.get(position.getSymbol()), value, percentOf(value, totalValue)));
             }
             rows.sort(Comparator.comparing(ExposureRow::getSymbol));
 
-            outputBoundary.prepareSuccessView(new CheckExposureBySecurityOutputData(
-                    portfolio.getPortfolioName(),
-                    totalValue,
-                    cash,
-                    percentOf(cash, totalValue),
-                    rows
-            ));
+            outputBoundary.prepareSuccessView(new CheckExposureBySecurityOutputData(portfolio.getPortfolioName(), totalValue, cash, percentOf(cash, totalValue), rows));
         } catch (MarketDataException | IllegalArgumentException | NullPointerException e) {
             // MarketDataException messages are already written for the user
             outputBoundary.prepareFailView(e.getMessage());

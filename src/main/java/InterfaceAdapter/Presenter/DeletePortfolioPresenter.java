@@ -4,6 +4,7 @@ import ApplicationBusinessRules.DeletePortfolio.*;
 import InterfaceAdapter.ViewModel.DeletePortfolioViewModel;
 
 import javax.swing.SwingUtilities;
+
 import java.util.Objects;
 
 public class DeletePortfolioPresenter implements DeletePortfolioOutputBoundary {

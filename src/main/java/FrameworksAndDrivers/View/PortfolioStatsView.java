@@ -14,7 +14,9 @@ import org.jfree.chart.plot.XYPlot;
 import org.jfree.data.time.Day;
 import org.jfree.data.time.TimeSeries;
 import org.jfree.data.time.TimeSeriesCollection;
+
 import javax.swing.*;
+
 import java.awt.*;
 import java.time.LocalDate;
 import java.util.UUID;

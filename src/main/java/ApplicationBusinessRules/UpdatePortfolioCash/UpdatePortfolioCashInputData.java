@@ -13,6 +13,11 @@ public class UpdatePortfolioCashInputData {
         this.amount = amount;
     }
 
-    public UUID getPortfolioId() { return portfolioId; }
-    public BigDecimal getAmount() { return amount; }
+    public UUID getPortfolioId() {
+        return portfolioId;
+    }
+
+    public BigDecimal getAmount() {
+        return amount;
+    }
 }

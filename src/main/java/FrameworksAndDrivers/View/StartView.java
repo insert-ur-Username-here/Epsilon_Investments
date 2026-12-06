@@ -1,6 +1,7 @@
 package FrameworksAndDrivers.View;
 
 import javax.swing.*;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.beans.PropertyChangeEvent;
@@ -9,6 +10,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.List;
 import java.util.Objects;
+
 import FrameworksAndDrivers.View.ViewInterface;
 import InterfaceAdapter.Controller.CreatePortfolioController;
 import InterfaceAdapter.Controller.DeletePortfolioController;
@@ -272,7 +274,6 @@ public class StartView implements ViewInterface {
         contentContainer.add(buttonPanel, 1);
         contentContainer.add(statusLabel, 2);
         contentContainer.add(background, 3);
-
 
 
         myFrame.validate();

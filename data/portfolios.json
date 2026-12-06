@@ -24,18 +24,6 @@
     "externalCashFlowSinceLastSnapshot": 0
   },
   {
-    "portfolioId": "70f583f2-2ba6-4dd5-86fa-f2739f429637",
-    "portfolioName": "wdasf",
-    "dateCreated": "2026-12-06T14:37:49.656612700",
-    "cashBalance": 1234.00,
-    "portfolioValue": 1234.00,
-    "positions": {},
-    "orders": [],
-    "transactions": [],
-    "dailySnapshots": {},
-    "externalCashFlowSinceLastSnapshot": 0
-  },
-  {
     "portfolioId": "6ca7c569-a86d-4dac-acc2-d62f8f1cac78",
     "portfolioName": "sussy portfolio",
     "dateCreated": "2026-12-06T14:40:43.688818900",

@@ -5,6 +5,7 @@ import InterfaceAdapter.ViewModel.UpdateCashState;
 import InterfaceAdapter.ViewModel.UpdateCashViewModel;
 
 import javax.swing.*;
+
 import java.awt.*;
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -24,7 +25,9 @@ public class UpdateCashView {
         this.viewModel = viewModel;
     }
 
-    /** onSuccess runs after a successful deposit, so the caller can refresh its numbers. */
+    /**
+     * onSuccess runs after a successful deposit, so the caller can refresh its numbers.
+     */
     public void show(Component parent, UUID portfolioId, Runnable onSuccess) {
         if (portfolioId == null) {
             JOptionPane.showMessageDialog(parent, "No portfolio selected.",

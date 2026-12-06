@@ -12,6 +12,11 @@ public class CheckPortfolioStatsByTimeInputData {
         this.range = range;
     }
 
-    public UUID getPortfolioId() { return portfolioId; }
-    public StatsTimeRange getRange() { return range; }
+    public UUID getPortfolioId() {
+        return portfolioId;
+    }
+
+    public StatsTimeRange getRange() {
+        return range;
+    }
 }

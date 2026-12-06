@@ -18,36 +18,91 @@ public class PortfolioStatsState {
     private List<Double> values = new ArrayList<>();   // same length as dates
     private String errorMessage = "";
 
-    public String getPortfolioName() { return portfolioName; }
-    public void setPortfolioName(String v) { this.portfolioName = v; }
+    public String getPortfolioName() {
+        return portfolioName;
+    }
 
-    public String getRangeLabel() { return rangeLabel; }
-    public void setRangeLabel(String v) { this.rangeLabel = v; }
+    public void setPortfolioName(String v) {
+        this.portfolioName = v;
+    }
 
-    public String getDateRangeText() { return dateRangeText; }
-    public void setDateRangeText(String v) { this.dateRangeText = v; }
+    public String getRangeLabel() {
+        return rangeLabel;
+    }
 
-    public String getStartValueText() { return startValueText; }
-    public void setStartValueText(String v) { this.startValueText = v; }
+    public void setRangeLabel(String v) {
+        this.rangeLabel = v;
+    }
 
-    public String getEndValueText() { return endValueText; }
-    public void setEndValueText(String v) { this.endValueText = v; }
+    public String getDateRangeText() {
+        return dateRangeText;
+    }
 
-    public String getProfitLossText() { return profitLossText; }
-    public void setProfitLossText(String v) { this.profitLossText = v; }
+    public void setDateRangeText(String v) {
+        this.dateRangeText = v;
+    }
 
-    public String getPercentReturnText() { return percentReturnText; }
-    public void setPercentReturnText(String v) { this.percentReturnText = v; }
+    public String getStartValueText() {
+        return startValueText;
+    }
 
-    public int getChangeSign() { return changeSign; }
-    public void setChangeSign(int v) { this.changeSign = v; }
+    public void setStartValueText(String v) {
+        this.startValueText = v;
+    }
 
-    public List<LocalDate> getDates() { return dates; }
-    public void setDates(List<LocalDate> v) { this.dates = v; }
+    public String getEndValueText() {
+        return endValueText;
+    }
 
-    public List<Double> getValues() { return values; }
-    public void setValues(List<Double> v) { this.values = v; }
+    public void setEndValueText(String v) {
+        this.endValueText = v;
+    }
 
-    public String getErrorMessage() { return errorMessage; }
-    public void setErrorMessage(String v) { this.errorMessage = v; }
+    public String getProfitLossText() {
+        return profitLossText;
+    }
+
+    public void setProfitLossText(String v) {
+        this.profitLossText = v;
+    }
+
+    public String getPercentReturnText() {
+        return percentReturnText;
+    }
+
+    public void setPercentReturnText(String v) {
+        this.percentReturnText = v;
+    }
+
+    public int getChangeSign() {
+        return changeSign;
+    }
+
+    public void setChangeSign(int v) {
+        this.changeSign = v;
+    }
+
+    public List<LocalDate> getDates() {
+        return dates;
+    }
+
+    public void setDates(List<LocalDate> v) {
+        this.dates = v;
+    }
+
+    public List<Double> getValues() {
+        return values;
+    }
+
+    public void setValues(List<Double> v) {
+        this.values = v;
+    }
+
+    public String getErrorMessage() {
+        return errorMessage;
+    }
+
+    public void setErrorMessage(String v) {
+        this.errorMessage = v;
+    }
 }

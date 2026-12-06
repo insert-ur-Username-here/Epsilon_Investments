@@ -22,8 +22,19 @@ public class UpdatePortfolioCashOutputData {
     }
 
     // Getters
-    public String getPortfolioName() { return portfolioName; }
-    public BigDecimal getAmountAdded() { return amountAdded; }
-    public BigDecimal getNewCashBalance() { return newCashBalance; }
-    public BigDecimal getNewPortfolioValue() { return newPortfolioValue; }
+    public String getPortfolioName() {
+        return portfolioName;
+    }
+
+    public BigDecimal getAmountAdded() {
+        return amountAdded;
+    }
+
+    public BigDecimal getNewCashBalance() {
+        return newCashBalance;
+    }
+
+    public BigDecimal getNewPortfolioValue() {
+        return newPortfolioValue;
+    }
 }
