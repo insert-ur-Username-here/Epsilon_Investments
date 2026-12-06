@@ -175,6 +175,9 @@ Used for searching about stocks/company/security news
 ## Design Diagrams
 
 ### UML Class Diagram
+UML for News Access (User Story 3)
+<img width="880" height="1180" alt="searcher207 drawio" src="https://github.com/user-attachments/assets/74ceb6f7-cf3a-419a-a7b9-62beddffa87e" />
+
 
 
 ### Sequence Diagrams
@@ -183,7 +186,7 @@ Used for searching about stocks/company/security news
 
 ## How to Run
 
-[Instructions for running the program.]
+Run file Main.java
 
 ---
 
