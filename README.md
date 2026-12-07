@@ -172,7 +172,8 @@ https://finnhub.io/docs/api/introduction
 
 ### UML Class Diagram
 UML for News Access (User Story 3)
-<img width="879" height="1180" alt="207 drawio" src="https://github.com/user-attachments/assets/74c824fb-d62a-4c0c-b77f-d367f4d7f63b" />
+<img width="879" height="1180" alt="2073 drawio" src="https://github.com/user-attachments/assets/4fa6f82c-fdf7-4e56-a6a1-fc72c13a1691" />
+
 
 
 
