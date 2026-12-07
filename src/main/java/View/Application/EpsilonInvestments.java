@@ -96,8 +96,27 @@ public class EpsilonInvestments {
         ApplicationBusinessRules.PortfolioDataAccessInterface portfolioStorage =
                 new PortfolioDataStorage(Path.of("data", "portfolios.json"));
 
-        MarketDataGateway marketData = createMarketData();
+        FinnhubMarketData finnhub = createFinnhubMarketData();
 
+        LocalMarketHistory history =
+                new LocalMarketHistory();
+
+        MarketDataCollector collector =
+                new MarketDataCollector(
+                        finnhub,
+                        history,
+                        30
+                );
+
+        MarketDataGateway marketData =
+                new CachingMarketDataGateway(
+                        new LocalMarketDataGateway(
+                                finnhub,
+                                history,
+                                collector
+                        ),
+                        15_000
+                );
         // --------------------------------------------------
         // ViewModels
         // --------------------------------------------------
@@ -394,13 +413,20 @@ public class EpsilonInvestments {
                 stocksWindow.dispose();
                 chartFeature.closeAllWindows();
                 UUID portfolioId = activePortfolioId.get();
+
                 if (portfolioId != null) {
                     Portfolio active = activePortfolioAccess.getPortfolio();
+
                     if (active != null &&
                             portfolioId.equals(active.getPortfolioId())) {
                         portfolioStorage.save(active);
                     }
                 }
+
+                orderTimer.stop();
+                chartFeature.closeAllWindows();
+
+                collector.close();
             }
         });
 
@@ -426,7 +452,11 @@ public class EpsilonInvestments {
             startView.draw(myFrame);
         });
 
-        menuView.setPortfolioListener(e -> showPortfolio.run());
+        menuView.setPortfolioListener(e -> {
+            refreshAccount(accountView, portfolioStorage, currentPortfolio.get());
+            accountView.draw(myFrame);
+            statsView.draw(myFrame);
+        });
 
         menuView.setStocksListener(e -> {
             if (!stocksWindow.isVisible()) {
@@ -577,13 +607,16 @@ public class EpsilonInvestments {
     }
 
     // helper
-    private static MarketDataGateway createMarketData() {
+    private static FinnhubMarketData createFinnhubMarketData() {
+
         String key = System.getenv("FINNHUB_API_KEY");
+
         if (key == null || key.isBlank()) {
-            System.out.println("FINNHUB_API_KEY is not set: using fake market data.");
-            return new FakeMarketDataGateway();
+            throw new IllegalStateException(
+                    "FINNHUB_API_KEY is not set."
+            );
         }
-        // quotes are remembered for 15 seconds, so the chart and the exposure view share one price
-        return new CachingMarketDataGateway(new FinnhubMarketData(key), 15_000);
+
+        return new FinnhubMarketData(key);
     }
 }

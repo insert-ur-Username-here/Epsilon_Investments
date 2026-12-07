@@ -60,12 +60,12 @@ public class LoadChart implements LoadChartInputBoundary {
             long to = System.currentTimeMillis() / 1000;
             long from = ChartDefaults.fetchFrom(to, count, tf);
 
+            Quote quote = market.getQuote(symbol);
             CandleSeries candles = market.getCandles(symbol, tf, from, to).lastN(count);
             if (candles.isEmpty()) {
                 presenter.prepareFailView("No price data for " + symbol + ".");
-                return;   // the previous chart, if any, is untouched
+                return;
             }
-            Quote quote = market.getQuote(symbol);
 
             LiveChartSession session =
                     LiveChartSession.start(candles, quote, ChartDefaults.MAX_CANDLES);

@@ -59,60 +59,15 @@ public class FinnhubMarketData implements MarketDataGateway {
     }
 
     @Override
-    public CandleSeries getCandles(String symbol, TimeFrame timeFrame, long from, long to) {
-        String s = normalize(symbol);
-        if (timeFrame == null) {
-            throw new MarketDataException("Timeframe is required.");
-        }
-        if (from >= to) {
-            throw new MarketDataException("Invalid time range.");
-        }
-
-        String query = "symbol=" + encode(s)
-                + "&resolution=" + toResolution(timeFrame)
-                + "&from=" + from
-                + "&to=" + to;
-        JSONObject json = get("/stock/candle", query);
-
-        try {
-            if (json.has("error")) {
-                throw new MarketDataException("Finnhub could not provide price data for " + s + ".");
-            }
-            String status = json.optString("s", "");
-            if ("no_data".equals(status)) {
-                return new CandleSeries(s, timeFrame, List.of());
-            }
-            if (!"ok".equals(status)) {
-                throw new MarketDataException("Finnhub has no price data for " + s + ".");
-            }
-
-            JSONArray t = json.getJSONArray("t");
-            JSONArray o = json.getJSONArray("o");
-            JSONArray h = json.getJSONArray("h");
-            JSONArray l = json.getJSONArray("l");
-            JSONArray c = json.getJSONArray("c");
-            JSONArray v = json.optJSONArray("v");
-            int n = t.length();
-            if (o.length() != n || h.length() != n || l.length() != n || c.length() != n) {
-                throw new MarketDataException("Finnhub sent price data in an unexpected format.");
-            }
-
-            // A TreeMap sorts by time and drops duplicate timestamps, which CandleSeries requires
-            TreeMap<Long, Candle> byTime = new TreeMap<>();
-            for (int i = 0; i < n; i++) {
-                long volume = (v != null && v.length() == n) ? Math.max(0L, (long) v.optDouble(i, 0)) : 0L;
-                try {
-                    long time = t.getLong(i);
-                    byTime.put(time, new Candle(time, o.getDouble(i), h.getDouble(i),
-                            l.getDouble(i), c.getDouble(i), volume));
-                } catch (IllegalArgumentException e) {
-                    // in the case of one malformed candle
-                }
-            }
-            return new CandleSeries(s, timeFrame, new ArrayList<>(byTime.values()));
-        } catch (JSONException e) {
-            throw new MarketDataException("Finnhub sent price data in an unexpected format.", e);
-        }
+    public CandleSeries getCandles(
+            String symbol,
+            TimeFrame timeFrame,
+            long from,
+            long to
+    ) {
+        throw new MarketDataException(
+                "Historical candles are generated locally from collected quotes."
+        );
     }
 
     @Override

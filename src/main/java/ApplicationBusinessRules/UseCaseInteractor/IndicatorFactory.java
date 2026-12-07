@@ -1,7 +1,7 @@
 package ApplicationBusinessRules.UseCaseInteractor;
 import ApplicationBusinessRules.InputData.IndicatorSpec;
-import Entities.Indicator;
-import Entities.SimpleMovingAverage;
+import Entities.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,6 +33,16 @@ public final class IndicatorFactory {
             case SMA:
                 requireParams(spec, 1, "period");
                 return new SimpleMovingAverage(spec.getParams().get(0));
+            case RSI:
+                requireParams(spec, 1, "period");
+                return new RelativeStrengthIndex(spec.getParams().get(0));
+            case MACD:
+                requireParams(spec, 3, "fast, slow, signal");
+                return new MovingAverageConvergenceDivergence(
+                        spec.getParams().get(0), spec.getParams().get(1), spec.getParams().get(2));
+            case EMA:
+                requireParams(spec, 1, "period");
+                return new ExponentialMovingAverage(spec.getParams().get(0));
             default:
                 throw new IllegalArgumentException("Unsupported indicator: " + spec.getType());
         }
