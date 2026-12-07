@@ -18,6 +18,7 @@ public class PortfolioDataStorage implements PortfolioDataAccessInterface {
 
     private final Path file;
     private final Gson gson = new GsonBuilder()
+            .registerTypeAdapterFactory(new OrderTypeAdapterFactory())
             .registerTypeAdapter(LocalDate.class, asText(LocalDate::parse))
             .registerTypeAdapter(LocalDateTime.class, asText(LocalDateTime::parse))
             .setPrettyPrinting()

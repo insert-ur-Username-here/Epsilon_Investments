@@ -77,12 +77,8 @@ public class ExecuteOrderUseCase implements ExecuteOrderInputBoundary {
         }
 
         if (!fills.isEmpty()) {
-
-            // Update active in-memory portfolio
-            portfolioDataAccessInterface.setPortfolio(portfolio);
-
-            // Persist updated portfolio
             portfolioStorage.save(portfolio);
+            portfolioDataAccessInterface.setPortfolio(portfolio);
         }
 
         ExecuteOrderOutputData outputData =

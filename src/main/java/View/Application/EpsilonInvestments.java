@@ -16,6 +16,7 @@ import ApplicationBusinessRules.UseCaseInteractor.LoadChart;
 import Entities.Portfolio;
 
 import Entities.TimeFrame;
+import Entities.Transaction;
 import FrameworksAndDrivers.DataAccess.*;
 import FrameworksAndDrivers.Database.PortfolioDataStorage;
 import FrameworksAndDrivers.View.*;
@@ -38,16 +39,21 @@ import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Path;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import static FrameworksAndDrivers.View.ChartView.toPage;
 
 public class EpsilonInvestments {
+
+    private static final DateTimeFormatter TRADE_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final int width = 1200;
     private final int height = 800;
@@ -200,6 +206,9 @@ public class EpsilonInvestments {
         );
 
         AccountView accountView = new AccountView();
+        JFrame portfolioWindow = new JFrame("Portfolio");
+        portfolioWindow.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        portfolioWindow.setSize(width, height);
 
         // --------------------------------------------------
         // Execute Orders
@@ -252,9 +261,23 @@ public class EpsilonInvestments {
                 activePortfolioId::get;
         MenuView menuView = new MenuView();
 
+        Runnable showPortfolio = () -> {
+            refreshAccount(accountView, portfolioStorage, currentPortfolio.get());
+            accountView.draw(portfolioWindow);
+            if (!portfolioWindow.isVisible()) {
+                portfolioWindow.setLocationRelativeTo(myFrame);
+                portfolioWindow.setVisible(true);
+            }
+            portfolioWindow.setState(Frame.NORMAL);
+            portfolioWindow.toFront();
+        };
+
         Consumer<AppScreen> appNavigator = screen -> {
             if (screen == AppScreen.MENU) {
-                menuView.draw(myFrame);
+                portfolioWindow.dispose();
+                myFrame.toFront();
+            } else if (screen == AppScreen.PORTFOLIO) {
+                showPortfolio.run();
             } else {
                 handleNavigate(toPage(screen), null);
             }
@@ -287,7 +310,7 @@ public class EpsilonInvestments {
 
         accountView.setActions(
                 () -> cashView.show(
-                        myFrame,
+                        portfolioWindow,
                         currentPortfolio.get(),
                         () -> refreshAccount(
                                 accountView,
@@ -295,8 +318,8 @@ public class EpsilonInvestments {
                                 currentPortfolio.get()
                         )
                 ),
-                () -> exposureView.draw(myFrame),
-                () -> statsView.draw(myFrame)
+                () -> exposureView.draw(portfolioWindow),
+                () -> statsView.draw(portfolioWindow)
         );
 
         // --------------------------------------------------
@@ -343,6 +366,7 @@ public class EpsilonInvestments {
             }
         });
 
+        JDialog stocksWindow = createStockPicker(myFrame, chartFeature);
         exposureView.setSecurityListener(symbol -> chartFeature.showChart(symbol, null));
 
         // --------------------------------------------------
@@ -351,12 +375,19 @@ public class EpsilonInvestments {
 
         Timer orderTimer = new Timer(1000, e -> {
             executeOrderController.execute();
+            if (!executeOrderViewModel.getDetailsText().isEmpty()) {
+                updateAccount(accountView, activePortfolioAccess.getPortfolio());
+            }
             executeOrderView.showExecutedOrders();
         });
 
         myFrame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent event) {
+                orderTimer.stop();
+                portfolioWindow.dispose();
+                stocksWindow.dispose();
+                chartFeature.closeAllWindows();
                 UUID portfolioId = activePortfolioId.get();
                 if (portfolioId != null) {
                     Portfolio active = activePortfolioAccess.getPortfolio();
@@ -365,8 +396,6 @@ public class EpsilonInvestments {
                         portfolioStorage.save(active);
                     }
                 }
-                orderTimer.stop();
-                chartFeature.closeAllWindows();
             }
         });
 
@@ -377,6 +406,8 @@ public class EpsilonInvestments {
         menuView.setBackListener(e -> {
 
             orderTimer.stop();
+            portfolioWindow.dispose();
+            stocksWindow.dispose();
 
             Portfolio active =
                     activePortfolioAccess.getPortfolio();
@@ -390,19 +421,14 @@ public class EpsilonInvestments {
             startView.draw(myFrame);
         });
 
-        menuView.setPortfolioListener(e -> {
-            refreshAccount(accountView, portfolioStorage, currentPortfolio.get());
-            accountView.draw(myFrame); // draw() installs its own content pane
-            statsView.draw(myFrame);
-        });
+        menuView.setPortfolioListener(e -> showPortfolio.run());
 
         menuView.setStocksListener(e -> {
-            String symbol = JOptionPane.showInputDialog(myFrame,
-                    "Enter a ticker symbol (for example AAPL):", "Open Chart",
-                    JOptionPane.QUESTION_MESSAGE);
-            if (symbol != null && !symbol.isBlank()) {
-                chartFeature.showChart(symbol.trim(), null);
+            if (!stocksWindow.isVisible()) {
+                stocksWindow.setLocationRelativeTo(myFrame);
+                stocksWindow.setVisible(true);
             }
+            stocksWindow.toFront();
         });
 
         menuView.setNewsListener(e -> {
@@ -501,16 +527,48 @@ public class EpsilonInvestments {
             return;
         }
 
-        storage.findById(portfolioId).ifPresent(portfolio -> {
+        storage.findById(portfolioId).ifPresent(portfolio -> updateAccount(accountView, portfolio));
+    }
 
-            accountView.setPortfolioName(
-                    portfolio.getPortfolioName()
-            );
+    private void updateAccount(AccountView accountView, Portfolio portfolio) {
+        accountView.setPortfolioName(portfolio.getPortfolioName());
+        accountView.setPortfolioValue(portfolio.getPortfolioValue());
+        List<Object[]> transactions = portfolio.getTransactions().stream()
+                .sorted(Comparator.comparing(Transaction::getExecutedAt).reversed())
+                .map(transaction -> new Object[]{
+                        transaction.getExecutedAt().format(TRADE_DATE_FORMAT),
+                        transaction.getCompany(),
+                        transaction.getBuyOrSell(),
+                        transaction.getFilledQuantity(),
+                        transaction.getExecutionPrice(),
+                        transaction.getCashFlow()
+                })
+                .collect(Collectors.toList());
+        accountView.setTransactions(transactions);
+    }
 
-            accountView.setPortfolioValue(
-                    portfolio.getPortfolioValue()
-            );
+    private static JDialog createStockPicker(JFrame owner, ChartFeature chartFeature) {
+        JDialog dialog = new JDialog(owner, "Stocks", false);
+        dialog.setDefaultCloseOperation(JDialog.HIDE_ON_CLOSE);
+
+        JTextField tickerField = new JTextField(14);
+        JButton openButton = new JButton("Open Chart");
+        openButton.addActionListener(event -> {
+            String symbol = tickerField.getText().trim();
+            if (!symbol.isEmpty()) {
+                dialog.setVisible(false);
+                chartFeature.showChart(symbol, null);
+            }
         });
+
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
+        controls.add(new JLabel("Ticker symbol"));
+        controls.add(tickerField);
+        controls.add(openButton);
+        dialog.setContentPane(controls);
+        dialog.getRootPane().setDefaultButton(openButton);
+        dialog.pack();
+        return dialog;
     }
 
     // helper
