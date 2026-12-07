@@ -1,5 +1,6 @@
 package InterfaceAdapter.Presenter;
 
+import ApplicationBusinessRules.UpdatePortfolioCash.CashOperation;
 import ApplicationBusinessRules.UpdatePortfolioCash.UpdatePortfolioCashOutputBoundary;
 import ApplicationBusinessRules.UpdatePortfolioCash.UpdatePortfolioCashOutputData;
 import InterfaceAdapter.ViewModel.UpdateCashState;
@@ -17,8 +18,17 @@ public class UpdateCashPresenter implements UpdatePortfolioCashOutputBoundary {
     public void prepareSuccessView(UpdatePortfolioCashOutputData data) {
         UpdateCashState state = new UpdateCashState();
         state.setSuccess(true);
-        state.setMessage(String.format("Added $%,.2f to %s",
-                data.getAmountAdded(), data.getPortfolioName()));
+        String action = data.getOperation() == CashOperation.DEPOSIT
+                ? "Deposited"
+                : "Withdrew";
+
+        state.setMessage(String.format(
+                "%s $%,.2f %s %s",
+                action,
+                data.getAmountAdded(),
+                data.getOperation() == CashOperation.DEPOSIT ? "into" : "from",
+                data.getPortfolioName()
+        ));
         state.setNewCashBalanceText(String.format("$%,.2f", data.getNewCashBalance()));
         state.setNewPortfolioValueText(String.format("$%,.2f", data.getNewPortfolioValue()));
         viewModel.setState(state);

@@ -168,7 +168,9 @@ Used for searching about stocks/company/security news, and for accessing histori
 
 ### UML Class Diagram
 UML for News Access (User Story 3)
-<img width="879" height="1180" alt="207 drawio" src="https://github.com/user-attachments/assets/74c824fb-d62a-4c0c-b77f-d367f4d7f63b" />
+<img width="879" height="1180" alt="image" src="https://github.com/user-attachments/assets/1be7345d-ecd6-45ea-8a36-0d333f162ff4" />
+
+
 
 
 ### Sequence Diagrams

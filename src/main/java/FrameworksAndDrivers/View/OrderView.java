@@ -6,18 +6,23 @@ import InterfaceAdapter.ViewModel.OrderViewModel;
 
 import javax.swing.*;
 import java.awt.*;
+import java.math.BigDecimal;
 
 public class OrderView implements ViewInterface
 {
     private final MarketOrderController marketOrderController;
     private final LimitOrderController limitOrderController;
     private final OrderViewModel viewModel;
+    private final String company;
+    private final BigDecimal cashBalance;
 
-    public OrderView(MarketOrderController marketOrderController, LimitOrderController limitOrderController, OrderViewModel viewModel)
+    public OrderView(MarketOrderController marketOrderController, LimitOrderController limitOrderController, OrderViewModel viewModel, String company, BigDecimal cashBalance)
     {
         this.marketOrderController = marketOrderController;
         this.limitOrderController = limitOrderController;
         this.viewModel = viewModel;
+        this.company = company;
+        this.cashBalance = cashBalance;
     }
 
     @Override
@@ -26,6 +31,32 @@ public class OrderView implements ViewInterface
         Container contentContainer = myFrame.getContentPane();
         int width = contentContainer.getWidth();
         int height = contentContainer.getHeight();
+
+        // Aura Name on the Left
+        JPanel whiteBox = new JPanel(new BorderLayout());
+        whiteBox.setOpaque(false);
+        whiteBox.setBounds(0, 0, width * 22 / 100, height);
+        whiteBox.setOpaque(false);
+        whiteBox.setLayout(null);
+        whiteBox.setBorder(BorderFactory.createMatteBorder(whiteBox.getHeight(), 0, 0, 0, new Color(255, 205, 215, 155)));
+        myFrame.add(whiteBox);
+
+        JPanel companyPanel = new JPanel(new GridLayout(0, 1));
+        companyPanel.setOpaque(false);
+
+        for (char character : company.toCharArray()) {
+            JLabel letter = new JLabel(String.valueOf(character), SwingConstants.CENTER);
+            letter.setFont(new Font("Dialog", Font.BOLD, Math.min(whiteBox.getWidth() / 2, height / (company.length() + 1))));
+            companyPanel.add(letter);
+        }
+
+        companyPanel.setBounds(0, 0, whiteBox.getWidth(), whiteBox.getHeight());
+        whiteBox.add(companyPanel);
+
+        JLabel cashLabel = new JLabel(String.format("Cash Balance: $%,.2f", cashBalance));
+        cashLabel.setFont(new Font("Dialog", Font.BOLD, 24));
+        cashLabel.setBounds(width * 25 / 100, height * 20 / 100, width * 40 / 100,height * 8 / 100);
+        myFrame.add(cashLabel);
 
         String[] buyOrSell = {"Buy", "Sell"};
         JComboBox<String> buyOrSellComboBox = new JComboBox<>(buyOrSell);
@@ -45,8 +76,8 @@ public class OrderView implements ViewInterface
         JComboBox<String> orderOptions = new JComboBox<>(typesOfOrders);
 
         OrderSuccessPanel successPanel = new OrderSuccessPanel(orderOptions, orderPanel, cardLayout);
-        MarketPanel marketPanel = new MarketPanel(marketOrderController, viewModel, buyOrSellComboBox, successPanel, orderPanel, cardLayout);
-        LimitPanel limitPanel = new LimitPanel(limitOrderController, viewModel, buyOrSellComboBox, successPanel, orderPanel, cardLayout);
+        MarketPanel marketPanel = new MarketPanel(marketOrderController, viewModel, buyOrSellComboBox, successPanel, orderPanel, cardLayout, company);
+        LimitPanel limitPanel = new LimitPanel(limitOrderController, viewModel, buyOrSellComboBox, successPanel, orderPanel, cardLayout, company);
 
         orderPanel.add(marketPanel, "Market");
         orderPanel.add(limitPanel, "Limit");

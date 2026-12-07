@@ -12,17 +12,26 @@ public class CheckPortfolioStatsByTimeOutputData {
     private final LocalDate endDate;
     private final BigDecimal startValue;
     private final BigDecimal endValue;
-    private final BigDecimal profitLoss; // excludes deposits and withdrawals
-    private final BigDecimal percentReturn; // profitLoss / startValue * 100
-    private final List<LocalDate> dates; // graph x values
-    private final List<BigDecimal> values; // graph y values, same length as dates
+    private final BigDecimal profitLoss;
+    private final BigDecimal percentReturn;
+    private final List<LocalDate> dates;
+    private final List<BigDecimal> values;
+    private final BigDecimal cashBalance;
+    private final List<HistoryEntry> transactions;
 
     public CheckPortfolioStatsByTimeOutputData(
-            String portfolioName, StatsTimeRange range,
-            LocalDate startDate, LocalDate endDate,
-            BigDecimal startValue, BigDecimal endValue,
-            BigDecimal profitLoss, BigDecimal percentReturn,
-            List<LocalDate> dates, List<BigDecimal> values
+            String portfolioName,
+            StatsTimeRange range,
+            LocalDate startDate,
+            LocalDate endDate,
+            BigDecimal startValue,
+            BigDecimal endValue,
+            BigDecimal profitLoss,
+            BigDecimal percentReturn,
+            List<LocalDate> dates,
+            List<BigDecimal> values,
+            BigDecimal cashBalance,
+            List<HistoryEntry> transactions
     ) {
         this.portfolioName = portfolioName;
         this.range = range;
@@ -34,9 +43,10 @@ public class CheckPortfolioStatsByTimeOutputData {
         this.percentReturn = percentReturn;
         this.dates = List.copyOf(dates);
         this.values = List.copyOf(values);
+        this.cashBalance = cashBalance;
+        this.transactions = List.copyOf(transactions);
     }
 
-    // Getters
     public String getPortfolioName() {
         return portfolioName;
     }
@@ -75,5 +85,13 @@ public class CheckPortfolioStatsByTimeOutputData {
 
     public List<BigDecimal> getValues() {
         return values;
+    }
+
+    public BigDecimal getCashBalance() {
+        return cashBalance;
+    }
+
+    public List<HistoryEntry> getTransactions() {
+        return transactions;
     }
 }

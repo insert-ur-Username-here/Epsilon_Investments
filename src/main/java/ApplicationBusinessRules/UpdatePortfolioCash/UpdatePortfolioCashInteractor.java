@@ -37,14 +37,28 @@ public class UpdatePortfolioCashInteractor implements UpdatePortfolioCashInputBo
 
             // Rejects zero/negative amounts; also records the external cash flow
             // so the deposit isn't counted as profit in the stats
-            portfolio.depositCash(amount);
+            CashOperation operation = Objects.requireNonNull(
+                    inputData.getOperation(),
+                    "Cash operation cannot be null."
+            );
+            switch (operation) {
+                case DEPOSIT:
+                    portfolio.depositCash(amount);
+                    break;
+
+                case WITHDRAWAL:
+                    portfolio.withdrawCash(amount);
+                    break;
+            }
+
             portfolioDataAccess.save(portfolio);
 
             outputBoundary.prepareSuccessView(new UpdatePortfolioCashOutputData(
                     portfolio.getPortfolioName(),
                     amount,
                     portfolio.getCashBalance(),
-                    portfolio.getPortfolioValue()
+                    portfolio.getPortfolioValue(),
+                    operation
             ));
         } catch (IllegalArgumentException | NullPointerException e) {
             outputBoundary.prepareFailView(e.getMessage());
