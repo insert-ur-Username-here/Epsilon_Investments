@@ -14,7 +14,11 @@ public class MarketOrderController {
     }
 
     public void onMarketOrderClick(String company, String buyOrSell, int quantity) {
-        MarketOrderInputData inputData = new MarketOrderInputData(company, buyOrSell.toUpperCase(), quantity);
+        onMarketOrderClick(company, buyOrSell, quantity, null);
+    }
+
+    public void onMarketOrderClick(String company, String buyOrSell, int quantity, BigDecimal price) {
+        MarketOrderInputData inputData = new MarketOrderInputData(company, buyOrSell.toUpperCase(), quantity, price);
         useCase.execute(inputData);
     }
 }

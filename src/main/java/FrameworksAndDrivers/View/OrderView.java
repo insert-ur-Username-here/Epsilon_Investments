@@ -1,5 +1,6 @@
 package FrameworksAndDrivers.View;
 
+import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
 import InterfaceAdapter.Controller.LimitOrderController;
 import InterfaceAdapter.Controller.MarketOrderController;
 import InterfaceAdapter.ViewModel.OrderViewModel;
@@ -7,6 +8,7 @@ import InterfaceAdapter.ViewModel.OrderViewModel;
 import javax.swing.*;
 import java.awt.*;
 import java.math.BigDecimal;
+import java.util.function.BooleanSupplier;
 
 public class OrderView implements ViewInterface
 {
@@ -15,14 +17,20 @@ public class OrderView implements ViewInterface
     private final OrderViewModel viewModel;
     private final String company;
     private final BigDecimal cashBalance;
+    private final StockDataAccessInterface stockData;
+    private final BooleanSupplier isPortfolioActive;
 
-    public OrderView(MarketOrderController marketOrderController, LimitOrderController limitOrderController, OrderViewModel viewModel, String company, BigDecimal cashBalance)
+    public OrderView(MarketOrderController marketOrderController, LimitOrderController limitOrderController,
+                     OrderViewModel viewModel, String company, BigDecimal cashBalance,
+                     StockDataAccessInterface stockData, BooleanSupplier isPortfolioActive)
     {
         this.marketOrderController = marketOrderController;
         this.limitOrderController = limitOrderController;
         this.viewModel = viewModel;
         this.company = company;
         this.cashBalance = cashBalance;
+        this.stockData = stockData;
+        this.isPortfolioActive = isPortfolioActive;
     }
 
     @Override
@@ -76,7 +84,8 @@ public class OrderView implements ViewInterface
         JComboBox<String> orderOptions = new JComboBox<>(typesOfOrders);
 
         OrderSuccessPanel successPanel = new OrderSuccessPanel(orderOptions, orderPanel, cardLayout);
-        MarketPanel marketPanel = new MarketPanel(marketOrderController, viewModel, buyOrSellComboBox, successPanel, orderPanel, cardLayout, company);
+        MarketPanel marketPanel = new MarketPanel(marketOrderController, viewModel, buyOrSellComboBox,
+                successPanel, orderPanel, cardLayout, company, stockData, isPortfolioActive);
         LimitPanel limitPanel = new LimitPanel(limitOrderController, viewModel, buyOrSellComboBox, successPanel, orderPanel, cardLayout, company);
 
         orderPanel.add(marketPanel, "Market");

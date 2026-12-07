@@ -15,6 +15,8 @@ import ApplicationBusinessRules.UseCaseInteractor.ExecuteOrderUseCase;
 
 import ApplicationBusinessRules.UseCaseInteractor.ExitChart;
 import ApplicationBusinessRules.UseCaseInteractor.LoadChart;
+import ApplicationBusinessRules.UseCaseInteractor.MarketDataException;
+import Entities.Order;
 import Entities.Portfolio;
 
 import Entities.TimeFrame;
@@ -40,12 +42,17 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.function.Consumer;
@@ -61,11 +68,7 @@ public class EpsilonInvestments {
     private final int height = 800;
 
     public void start() {
-        start(
-                (PortfolioGetSetDataAccessInterface)
-                        new SussyPortfolio(),
-                new SussyStock()
-        );
+        start(new SussyPortfolio(), null);
     }
 
     public JFrame start(
@@ -96,27 +99,16 @@ public class EpsilonInvestments {
         ApplicationBusinessRules.PortfolioDataAccessInterface portfolioStorage =
                 new PortfolioDataStorage(Path.of("data", "portfolios.json"));
 
-        FinnhubMarketData finnhub = createFinnhubMarketData();
+        MarketDataGateway quoteProvider = createQuoteProvider();
+        LocalMarketHistory history = new LocalMarketHistory();
+        MarketDataCollector collector = quoteProvider instanceof FakeMarketDataGateway
+                ? null : new MarketDataCollector(quoteProvider, history, 30);
+        MarketDataGateway marketData = collector == null ? quoteProvider
+                : new CachingMarketDataGateway(
+                        new LocalMarketDataGateway(quoteProvider, history, collector), 15_000);
+        StockDataAccessInterface fillPrices = stockDataAccess == null
+                ? new StockData(marketData) : stockDataAccess;
 
-        LocalMarketHistory history =
-                new LocalMarketHistory();
-
-        MarketDataCollector collector =
-                new MarketDataCollector(
-                        finnhub,
-                        history,
-                        30
-                );
-
-        MarketDataGateway marketData =
-                new CachingMarketDataGateway(
-                        new LocalMarketDataGateway(
-                                finnhub,
-                                history,
-                                collector
-                        ),
-                        15_000
-                );
         // --------------------------------------------------
         // ViewModels
         // --------------------------------------------------
@@ -240,10 +232,8 @@ public class EpsilonInvestments {
                         executeOrderPresenter,
                         activePortfolioAccess,
                         portfolioStorage,
-                        stockDataAccess
+                        fillPrices
                 );
-        ExecuteOrderController executeOrderController =
-                new ExecuteOrderController(executeOrderUseCase);
 
         ExecuteOrderView executeOrderView =
                 new ExecuteOrderView(
@@ -359,18 +349,27 @@ public class EpsilonInvestments {
             }
             else if (page == Page.TRANSACTIONS)
             {
+                UUID portfolioId = activePortfolioId.get();
+                if (portfolioId == null) {
+                    return;
+                }
+                StockDataAccessInterface orderStockData = stockDataAccess == null
+                        ? new StockData(marketData) : stockDataAccess;
                 OrderViewModel orderViewModel = new OrderViewModel();
 
                 MarketOrderPresenter marketOrderPresenter = new MarketOrderPresenter(orderViewModel);
                 LimitOrderPresenter limitOrderPresenter = new LimitOrderPresenter(orderViewModel);
 
-                MarketOrderUseCase marketOrderUseCase = new MarketOrderUseCase(marketOrderPresenter, activePortfolioAccess, stockDataAccess);
+                MarketOrderUseCase marketOrderUseCase = new MarketOrderUseCase(
+                        marketOrderPresenter, activePortfolioAccess, orderStockData);
                 LimitOrderUseCase limitOrderUseCase = new LimitOrderUseCase(limitOrderPresenter, activePortfolioAccess);
 
                 MarketOrderController marketController = new MarketOrderController(marketOrderUseCase);
                 LimitOrderController limitController = new LimitOrderController(limitOrderUseCase);
 
-                OrderView orderView = new OrderView(marketController, limitController, orderViewModel, symbol, activePortfolioAccess.getPortfolio().getCashBalance());
+                OrderView orderView = new OrderView(marketController, limitController, orderViewModel,
+                        symbol, activePortfolioAccess.getPortfolio().getCashBalance(),
+                        orderStockData, () -> portfolioId.equals(activePortfolioId.get()));
 
                 JFrame orderFrame = new JFrame("Placing an Order for " + symbol + "!");
                 orderFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -397,12 +396,43 @@ public class EpsilonInvestments {
         // Order Timer
         // --------------------------------------------------
 
+        AtomicBoolean checkingOrders = new AtomicBoolean();
         Timer orderTimer = new Timer(1000, e -> {
-            executeOrderController.execute();
-            if (!executeOrderViewModel.getDetailsText().isEmpty()) {
-                updateAccount(accountView, activePortfolioAccess.getPortfolio());
+            UUID portfolioId = activePortfolioId.get();
+            Portfolio portfolio = activePortfolioAccess.getPortfolio();
+            if (portfolioId == null || portfolio == null || checkingOrders.get()) {
+                return;
             }
-            executeOrderView.showExecutedOrders();
+            List<String> symbols = portfolio.getOrders().stream()
+                    .filter(order -> !order.isFilled())
+                    .map(Order::getCompany)
+                    .distinct()
+                    .collect(Collectors.toList());
+            if (symbols.isEmpty()) {
+                return;
+            }
+            checkingOrders.set(true);
+            CompletableFuture.supplyAsync(() -> {
+                Map<String, BigDecimal> prices = new HashMap<>();
+                for (String symbol : symbols) {
+                    try {
+                        prices.put(symbol, fillPrices.getStockPrice(symbol));
+                    } catch (MarketDataException unavailable) {
+                        // Retry this symbol on the next check.
+                    }
+                }
+                return prices;
+            }).whenCompleteAsync((prices, error) -> {
+                checkingOrders.set(false);
+                if (error != null || prices.isEmpty() || !portfolioId.equals(activePortfolioId.get())) {
+                    return;
+                }
+                executeOrderUseCase.executeWithPrices(prices::get);
+                if (!executeOrderViewModel.getDetailsText().isEmpty()) {
+                    updateAccount(accountView, activePortfolioAccess.getPortfolio());
+                }
+                executeOrderView.showExecutedOrders();
+            }, SwingUtilities::invokeLater);
         });
 
         myFrame.addWindowListener(new WindowAdapter() {
@@ -413,7 +443,7 @@ public class EpsilonInvestments {
                 stocksWindow.dispose();
                 chartFeature.closeAllWindows();
                 UUID portfolioId = activePortfolioId.get();
-
+                activePortfolioId.set(null);
                 if (portfolioId != null) {
                     Portfolio active = activePortfolioAccess.getPortfolio();
 
@@ -423,10 +453,9 @@ public class EpsilonInvestments {
                     }
                 }
 
-                orderTimer.stop();
-                chartFeature.closeAllWindows();
-
-                collector.close();
+                if (collector != null) {
+                    collector.close();
+                }
             }
         });
 
@@ -607,14 +636,12 @@ public class EpsilonInvestments {
     }
 
     // helper
-    private static FinnhubMarketData createFinnhubMarketData() {
-
+    private static MarketDataGateway createQuoteProvider() {
         String key = System.getenv("FINNHUB_API_KEY");
 
         if (key == null || key.isBlank()) {
-            throw new IllegalStateException(
-                    "FINNHUB_API_KEY is not set."
-            );
+            System.out.println("FINNHUB_API_KEY is not set: using fake market data.");
+            return new FakeMarketDataGateway();
         }
 
         return new FinnhubMarketData(key);
