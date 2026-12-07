@@ -8,13 +8,15 @@ import java.awt.*;
 
 public class MarketPanel extends JPanel
 {
-    JLabel amountText = new JLabel("Amount: ");
-    JTextField amountTextField = new JTextField(8);
+    private final JLabel amountText = new JLabel("Amount: ");
+    private final JTextField amountTextField = new JTextField(8);
+    private final String company;
 
-    public MarketPanel(MarketOrderController marketOrderController, OrderViewModel viewModel, JComboBox<String> buyOrSellBox, OrderSuccessPanel successPanel, JPanel orderPanel, CardLayout cardLayout)
+    public MarketPanel(MarketOrderController marketOrderController, OrderViewModel viewModel, JComboBox<String> buyOrSellBox, OrderSuccessPanel successPanel, JPanel orderPanel, CardLayout cardLayout, String company)
     {
         setLayout(null);
 
+        this.company = company;
         amountText.setFont(new Font("Dialog", Font.BOLD, 48));
         amountText.setBounds(130, 100, 320, 60);
         add(amountText);
@@ -50,7 +52,7 @@ public class MarketPanel extends JPanel
             }
 
             String buyOrSell = (String) buyOrSellBox.getSelectedItem();
-            marketOrderController.onMarketOrderClick("ABCD", buyOrSell, quantity);
+            marketOrderController.onMarketOrderClick(company, buyOrSell, quantity);
 
             String detailText = viewModel.getDetailsText();
             if (!viewModel.getSuccess())
@@ -68,7 +70,17 @@ public class MarketPanel extends JPanel
         leaveButton.setBackground(new Color(246, 166, 166));
         leaveButton.setBorder(BorderFactory.createLineBorder(new Color(228, 61, 61), 10, true));
         leaveButton.setFont(new Font("Dialog", Font.BOLD, 45));
+
+        leaveButton.addActionListener(e ->
+        {
+            Window orderWindow = SwingUtilities.getWindowAncestor(this);
+            if (orderWindow != null) {
+                orderWindow.dispose();
+            }
+        });
+
         add(leaveButton);
+
     }
 
     public void clearText()

@@ -139,7 +139,7 @@ public class StartView implements ViewInterface {
 
         accountScrollPane.setBounds(
                 contentContainer.getWidth() / 16,
-                contentContainer.getHeight() / 4,
+                contentContainer.getHeight() * 24 / 100,
                 contentContainer.getWidth() * 14 / 16,
                 contentContainer.getHeight() * 9 / 16
         );
