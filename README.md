@@ -161,14 +161,10 @@ Methods: Getter for attributes, buying, selling, setting stop losses
 
 ## API Usage
 
-Alpha Vantage:
-https://www.alphavantage.co/documentation/
-
-Used for accessing historical data about various securities. 
+Used for accessing historical data about various securities and searching about stocks/company/security news 
 
 https://finnhub.io/docs/api/introduction
 
-Used for searching about stocks/company/security news
 
 ---
 
