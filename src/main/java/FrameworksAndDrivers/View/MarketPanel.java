@@ -10,8 +10,7 @@ import java.math.BigDecimal;
 import java.util.concurrent.ExecutionException;
 import java.util.function.BooleanSupplier;
 
-public class MarketPanel extends JPanel
-{
+public class MarketPanel extends JPanel {
     private final JLabel amountText = new JLabel("Amount: ");
     private final JTextField amountTextField = new JTextField(8);
     private final String company;
@@ -19,8 +18,7 @@ public class MarketPanel extends JPanel
     public MarketPanel(MarketOrderController marketOrderController, OrderViewModel viewModel,
                        JComboBox<String> buyOrSellBox, OrderSuccessPanel successPanel, JPanel orderPanel,
                        CardLayout cardLayout, String company, StockDataAccessInterface stockData,
-                       BooleanSupplier isPortfolioActive)
-    {
+                       BooleanSupplier isPortfolioActive) {
         setLayout(null);
 
         this.company = company;
@@ -42,18 +40,14 @@ public class MarketPanel extends JPanel
         confirmButton.addActionListener(e ->
         {
             int quantity;
-            try
-            {
+            try {
                 quantity = Integer.parseInt(amountTextField.getText().trim());
-            }
-            catch (NumberFormatException exception)
-            {
+            } catch (NumberFormatException exception) {
                 JOptionPane.showMessageDialog(this, "Enter a valid whole share quantity.");
                 return;
             }
 
-            if (quantity <= 0)
-            {
+            if (quantity <= 0) {
                 JOptionPane.showMessageDialog(this, "Enter at least one share.");
                 return;
             }
@@ -116,8 +110,7 @@ public class MarketPanel extends JPanel
 
     }
 
-    public void clearText()
-    {
+    public void clearText() {
         amountTextField.setText("");
     }
 

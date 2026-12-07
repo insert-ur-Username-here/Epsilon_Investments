@@ -1,6 +1,5 @@
 package FrameworksAndDrivers.View;
 
-import FrameworksAndDrivers.View.ViewInterface;
 import FrameworksAndDrivers.View.Components.SidebarPanel;
 
 import javax.swing.*;

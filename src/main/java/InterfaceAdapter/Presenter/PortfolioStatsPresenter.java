@@ -1,4 +1,3 @@
-
 package InterfaceAdapter.Presenter;
 
 import ApplicationBusinessRules.CheckPortfolioStatsByTime.CheckPortfolioStatsByTimeOutputBoundary;
@@ -17,6 +16,27 @@ public class PortfolioStatsPresenter implements CheckPortfolioStatsByTimeOutputB
 
     public PortfolioStatsPresenter(PortfolioStatsViewModel viewModel) {
         this.viewModel = viewModel;
+    }
+
+    private static String label(StatsTimeRange range) {
+        switch (range) {
+            case DAY:
+                return "1D";
+            case WEEK:
+                return "1W";
+            case MONTH:
+                return "1M";
+            case SIX_MONTHS:
+                return "6M";
+            case YTD:
+                return "YTD";
+            case YEAR:
+                return "1Y";
+            case FIVE_YEARS:
+                return "5Y";
+            default:
+                return range.name();
+        }
     }
 
     @Override
@@ -81,26 +101,5 @@ public class PortfolioStatsPresenter implements CheckPortfolioStatsByTimeOutputB
                 errorMessage == null ? "Something went wrong." : errorMessage
         );
         viewModel.setState(state);
-    }
-
-    private static String label(StatsTimeRange range) {
-        switch (range) {
-            case DAY:
-                return "1D";
-            case WEEK:
-                return "1W";
-            case MONTH:
-                return "1M";
-            case SIX_MONTHS:
-                return "6M";
-            case YTD:
-                return "YTD";
-            case YEAR:
-                return "1Y";
-            case FIVE_YEARS:
-                return "5Y";
-            default:
-                return range.name();
-        }
     }
 }

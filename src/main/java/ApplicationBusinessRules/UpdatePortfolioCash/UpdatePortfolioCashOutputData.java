@@ -41,5 +41,7 @@ public class UpdatePortfolioCashOutputData {
         return newPortfolioValue;
     }
 
-    public CashOperation getOperation() {return operation;}
+    public CashOperation getOperation() {
+        return operation;
+    }
 }

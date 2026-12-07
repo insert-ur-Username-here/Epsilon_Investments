@@ -35,9 +35,6 @@ public class ExposureView implements ViewInterface {
     private final JLabel totalLabel = new JLabel("Total: --");
     private final JLabel cashLabel = new JLabel("Cash: --");
     private final JLabel statusLabel = new JLabel(" ");
-
-    private Consumer<String> securityListener;
-
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new String[]{"Symbol", "Side", "Quantity", "Price", "Market Value", "% of Portfolio"}, 0) {
         @Override
@@ -45,8 +42,11 @@ public class ExposureView implements ViewInterface {
             return false;
         }
     };
+    private Consumer<String> securityListener;
 
-    /** portfolioIdSupplier: returns the portfolio currently open (e.g. StartView::getSelectedPortfolioId). */
+    /**
+     * portfolioIdSupplier: returns the portfolio currently open (e.g. StartView::getSelectedPortfolioId).
+     */
     public ExposureView(Consumer<AppScreen> navigator,
                         ExposureController controller,
                         ExposureViewModel viewModel,

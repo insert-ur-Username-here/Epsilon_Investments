@@ -1,11 +1,6 @@
 package ApplicationBusinessRules.UseCaseInteractor;
 
-import Entities.Candle;
-import Entities.CandleSeries;
-import Entities.CurrentCandle;
-import Entities.Quote;
-import Entities.TimeFrame;
-import Entities.Trade;
+import Entities.*;
 
 /* Class Overview:
 Live state for one symbol at one timeframe: finished candles, the forming candle, and the quote.

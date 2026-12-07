@@ -3,12 +3,7 @@ package FrameworksAndDrivers.Database;
 import Entities.LimitOrder;
 import Entities.MarketOrder;
 import Entities.Order;
-import com.google.gson.Gson;
-import com.google.gson.JsonIOException;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.google.gson.TypeAdapter;
-import com.google.gson.TypeAdapterFactory;
+import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
@@ -16,6 +11,12 @@ import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 
 final class OrderTypeAdapterFactory implements TypeAdapterFactory {
+
+    private static String legacyOrderType(JsonObject order) {
+        // Old files stored a price for either order type without recording which type it was.
+        // Completed orders never execute again. Use the stored price as a limit for pending orders.
+        return order.get("filledQuantity").getAsInt() == order.get("quantity").getAsInt() ? "market" : "limit";
+    }
 
     @Override
     @SuppressWarnings("unchecked")
@@ -57,11 +58,5 @@ final class OrderTypeAdapterFactory implements TypeAdapterFactory {
             }
         };
         return (TypeAdapter<T>) adapter.nullSafe();
-    }
-
-    private static String legacyOrderType(JsonObject order) {
-        // Old files stored a price for either order type without recording which type it was.
-        // Completed orders never execute again. Use the stored price as a limit for pending orders.
-        return order.get("filledQuantity").getAsInt() == order.get("quantity").getAsInt() ? "market" : "limit";
     }
 }

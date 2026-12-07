@@ -1,13 +1,11 @@
 package FrameworksAndDrivers.View;
 
-import FrameworksAndDrivers.View.ViewInterface;
 import FrameworksAndDrivers.View.Components.AppScreen;
 import FrameworksAndDrivers.View.Components.SidebarPanel;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
-import java.util.ArrayList;
 import java.util.function.Consumer;
 
 public class SearchView implements ViewInterface {

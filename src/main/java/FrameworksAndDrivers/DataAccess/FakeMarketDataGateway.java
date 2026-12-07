@@ -1,4 +1,5 @@
 package FrameworksAndDrivers.DataAccess;
+
 import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;
 import ApplicationBusinessRules.UseCaseInteractor.MarketDataException;
 import Entities.Candle;
@@ -31,6 +32,67 @@ public class FakeMarketDataGateway implements MarketDataGateway {
     private volatile long lastFrom;
     private volatile long lastTo;
     private volatile MarketDataException failure;
+
+    /**
+     * The symbol's typical price level. Public so fake positions can sit near it.
+     */
+    public static double basePrice(String symbol) {
+        return 20 + Math.floorMod(symbol.trim().toUpperCase().hashCode(), 480);
+    }
+
+    private static String normalize(String symbol) {
+        if (symbol == null || symbol.isBlank()) {
+            throw new MarketDataException("Symbol is required.");
+        }
+        String s = symbol.trim().toUpperCase();
+        if (!VALID_SYMBOL.matcher(s).matches()) {
+            throw new MarketDataException("Unknown symbol: " + s + ".");
+        }
+        return s;
+    }
+
+    // ---------- hooks for tests ----------
+
+    /**
+     * One candle. Its close is the price at the next candle's open, so the chart is continuous.
+     */
+    private static Candle candleAt(String symbol, long start, long step, long to) {
+        double wick = basePrice(symbol) * 0.003;
+        double open = round2(priceAt(symbol, start));
+        double close = round2(priceAt(symbol, Math.min(start + step, to)));   // the forming candle ends "now"
+        double high = round2(Math.max(open, close) + wick * noise(symbol, start, 1));
+        double low = round2(Math.min(open, close) - wick * noise(symbol, start, 2));
+        long volume = (long) ((20_000 + 80_000 * noise(symbol, start, 3)) * Math.sqrt(step / 60.0));
+        return new Candle(start, open, high, low, close, volume);
+    }
+
+    /**
+     * A slow wave, a faster wave and a little jitter around the symbol's base price. Always positive.
+     */
+    private static double priceAt(String symbol, long t) {
+        double phase = Math.floorMod(symbol.hashCode() >> 3, 100) / 100.0 * 2 * Math.PI;
+        double slow = 0.08 * Math.sin(2 * Math.PI * t / (30 * DAY));
+        double fast = 0.03 * Math.sin(2 * Math.PI * t / (3 * DAY) + phase);
+        double jitter = 0.004 * (noise(symbol, t, 0) - 0.5);
+        return basePrice(symbol) * (1 + slow + fast + jitter);
+    }
+
+    /**
+     * Deterministic pseudo-random number in [0, 1) from (symbol, time, salt).
+     */
+    private static double noise(String symbol, long t, int salt) {
+        long h = symbol.hashCode() * 0x9E3779B97F4A7C15L + t * 0xBF58476D1CE4E5B9L + salt * 0x94D049BB133111EBL;
+        h ^= (h >>> 30);
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= (h >>> 27);
+        h *= 0x94D049BB133111EBL;
+        h ^= (h >>> 31);
+        return (h >>> 11) * (1.0 / (1L << 53));
+    }
+
+    private static double round2(double value) {
+        return Math.round(value * 100.0) / 100.0;
+    }
 
     @Override
     public CandleSeries getCandles(String symbol, TimeFrame timeFrame, long from, long to) {
@@ -91,80 +153,48 @@ public class FakeMarketDataGateway implements MarketDataGateway {
         return new Quote(s, price, previousClose, open, high, low, now);
     }
 
-    // ---------- hooks for tests ----------
+    public int getCandlesCalls() {
+        return getCandlesCalls.get();
+    }
 
-    public int getCandlesCalls() { return getCandlesCalls.get(); }
-    public int getQuoteCalls() { return getQuoteCalls.get(); }
-    public String getLastSymbol() { return lastSymbol; }
-    public long getLastFrom() { return lastFrom; }
-    public long getLastTo() { return lastTo; }
+    public int getQuoteCalls() {
+        return getQuoteCalls.get();
+    }
 
-    /** Every later call throws this, until clearFailure(). Simulates an outage or a rate limit. */
-    public void failWith(MarketDataException exception) { this.failure = exception; }
-    public void clearFailure() { this.failure = null; }
+    public String getLastSymbol() {
+        return lastSymbol;
+    }
+
+    // ---------- price model ----------
+
+    public long getLastFrom() {
+        return lastFrom;
+    }
+
+    public long getLastTo() {
+        return lastTo;
+    }
+
+    /**
+     * Every later call throws this, until clearFailure(). Simulates an outage or a rate limit.
+     */
+    public void failWith(MarketDataException exception) {
+        this.failure = exception;
+    }
+
+    public void clearFailure() {
+        this.failure = null;
+    }
 
     public void resetCounters() {
         getCandlesCalls.set(0);
         getQuoteCalls.set(0);
     }
 
-    /** The symbol's typical price level. Public so fake positions can sit near it. */
-    public static double basePrice(String symbol) {
-        return 20 + Math.floorMod(symbol.trim().toUpperCase().hashCode(), 480);
-    }
-
-    // ---------- price model ----------
-
     private void failIfRequested() {
         MarketDataException f = failure;
         if (f != null) {
             throw f;
         }
-    }
-
-    private static String normalize(String symbol) {
-        if (symbol == null || symbol.isBlank()) {
-            throw new MarketDataException("Symbol is required.");
-        }
-        String s = symbol.trim().toUpperCase();
-        if (!VALID_SYMBOL.matcher(s).matches()) {
-            throw new MarketDataException("Unknown symbol: " + s + ".");
-        }
-        return s;
-    }
-
-    /** One candle. Its close is the price at the next candle's open, so the chart is continuous. */
-    private static Candle candleAt(String symbol, long start, long step, long to) {
-        double wick = basePrice(symbol) * 0.003;
-        double open = round2(priceAt(symbol, start));
-        double close = round2(priceAt(symbol, Math.min(start + step, to)));   // the forming candle ends "now"
-        double high = round2(Math.max(open, close) + wick * noise(symbol, start, 1));
-        double low = round2(Math.min(open, close) - wick * noise(symbol, start, 2));
-        long volume = (long) ((20_000 + 80_000 * noise(symbol, start, 3)) * Math.sqrt(step / 60.0));
-        return new Candle(start, open, high, low, close, volume);
-    }
-
-    /** A slow wave, a faster wave and a little jitter around the symbol's base price. Always positive. */
-    private static double priceAt(String symbol, long t) {
-        double phase = Math.floorMod(symbol.hashCode() >> 3, 100) / 100.0 * 2 * Math.PI;
-        double slow = 0.08 * Math.sin(2 * Math.PI * t / (30 * DAY));
-        double fast = 0.03 * Math.sin(2 * Math.PI * t / (3 * DAY) + phase);
-        double jitter = 0.004 * (noise(symbol, t, 0) - 0.5);
-        return basePrice(symbol) * (1 + slow + fast + jitter);
-    }
-
-    /** Deterministic pseudo-random number in [0, 1) from (symbol, time, salt). */
-    private static double noise(String symbol, long t, int salt) {
-        long h = symbol.hashCode() * 0x9E3779B97F4A7C15L + t * 0xBF58476D1CE4E5B9L + salt * 0x94D049BB133111EBL;
-        h ^= (h >>> 30);
-        h *= 0xBF58476D1CE4E5B9L;
-        h ^= (h >>> 27);
-        h *= 0x94D049BB133111EBL;
-        h ^= (h >>> 31);
-        return (h >>> 11) * (1.0 / (1L << 53));
-    }
-
-    private static double round2(double value) {
-        return Math.round(value * 100.0) / 100.0;
     }
 }

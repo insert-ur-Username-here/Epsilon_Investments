@@ -2,6 +2,7 @@ package InterfaceAdapter.ViewModel;
 
 import ApplicationBusinessRules.CheckPortfolioStatsByTime.HistoryEntry;
 import Entities.CashTransaction;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

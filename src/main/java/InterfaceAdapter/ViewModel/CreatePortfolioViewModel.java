@@ -27,34 +27,14 @@ public class CreatePortfolioViewModel {
         return success;
     }
 
-    public String getMessage() {
-        return message;
-    }
-
-    public UUID getPortfolioId() {
-        return portfolioId;
-    }
-
-    public String getPortfolioName() {
-        return portfolioName;
-    }
-
-    public LocalDateTime getDateCreated() {
-        return dateCreated;
-    }
-
-    public BigDecimal getInitialCash() {
-        return initialCash;
-    }
-
-    public BigDecimal getPortfolioValue() {
-        return portfolioValue;
-    }
-
     public void setSuccess(boolean success) {
         boolean oldValue = this.success;
         this.success = success;
         support.firePropertyChange("success", oldValue, success);
+    }
+
+    public String getMessage() {
+        return message;
     }
 
     public void setMessage(String message) {
@@ -63,10 +43,18 @@ public class CreatePortfolioViewModel {
         support.firePropertyChange("message", oldValue, message);
     }
 
+    public UUID getPortfolioId() {
+        return portfolioId;
+    }
+
     public void setPortfolioId(UUID portfolioId) {
         UUID oldValue = this.portfolioId;
         this.portfolioId = portfolioId;
         support.firePropertyChange("portfolioId", oldValue, portfolioId);
+    }
+
+    public String getPortfolioName() {
+        return portfolioName;
     }
 
     public void setPortfolioName(String portfolioName) {
@@ -75,16 +63,28 @@ public class CreatePortfolioViewModel {
         support.firePropertyChange("portfolioName", oldValue, portfolioName);
     }
 
+    public LocalDateTime getDateCreated() {
+        return dateCreated;
+    }
+
     public void setDateCreated(LocalDateTime dateCreated) {
         LocalDateTime oldValue = this.dateCreated;
         this.dateCreated = dateCreated;
         support.firePropertyChange("dateCreated", oldValue, dateCreated);
     }
 
+    public BigDecimal getInitialCash() {
+        return initialCash;
+    }
+
     public void setInitialCash(BigDecimal initialCash) {
         BigDecimal oldValue = this.initialCash;
         this.initialCash = initialCash;
         support.firePropertyChange("initialCash", oldValue, initialCash);
+    }
+
+    public BigDecimal getPortfolioValue() {
+        return portfolioValue;
     }
 
     public void setPortfolioValue(BigDecimal portfolioValue) {

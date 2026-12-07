@@ -2,11 +2,9 @@ package FrameworksAndDrivers.DataAccess;
 
 import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;
 import ApplicationBusinessRules.UseCaseInteractor.MarketDataException;
-import Entities.Candle;
 import Entities.CandleSeries;
 import Entities.Quote;
 import Entities.TimeFrame;
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -19,9 +17,6 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.TreeMap;
 
 /* Class Overview:
 Market data from Finnhub's REST API. Blocking: call it off the Swing thread.
@@ -45,7 +40,9 @@ public class FinnhubMarketData implements MarketDataGateway {
                 DEFAULT_BASE_URL);
     }
 
-    /** For tests: lets you point it at a local server. */
+    /**
+     * For tests: lets you point it at a local server.
+     */
     public FinnhubMarketData(String apiKey, HttpClient client, String baseUrl) {
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalArgumentException("API key is required");
@@ -57,6 +54,66 @@ public class FinnhubMarketData implements MarketDataGateway {
         this.client = client;
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
     }
+
+    private static void checkStatus(int status) {
+        if (status == 200) {
+            return;
+        }
+        if (status == 401) {
+            throw new MarketDataException("Finnhub rejected the API key. Check that it is correct.");
+        }
+        if (status == 403) {
+            throw new MarketDataException("Your Finnhub plan does not include this data.");
+        }
+        if (status == 429) {
+            throw new MarketDataException("Too many requests to Finnhub. Wait a minute and try again.");
+        }
+        if (status >= 500) {
+            throw new MarketDataException("Finnhub is having problems right now. Try again later.");
+        }
+        throw new MarketDataException("Finnhub returned an unexpected response (HTTP " + status + ").");
+    }
+
+    /**
+     * Where TimeFrame becomes Finnhub's vocabulary; entities never see these codes.
+     */
+    private static String toResolution(TimeFrame timeFrame) {
+        switch (timeFrame) {
+            case ONE_MINUTE:
+                return "1";
+            case FIVE_MINUTES:
+                return "5";
+            case FIFTEEN_MINUTES:
+                return "15";
+            case ONE_HOUR:
+                return "60";
+            case ONE_DAY:
+                return "D";
+            case ONE_WEEK:
+                return "W";
+            default:
+                throw new MarketDataException("Unsupported timeframe: " + timeFrame + ".");
+        }
+    }
+
+    // ---------- HTTP ----------
+
+    private static String normalize(String symbol) {
+        if (symbol == null || symbol.isBlank()) {
+            throw new MarketDataException("Symbol is required.");
+        }
+        return symbol.trim().toUpperCase();
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    // ---------- helpers ----------
+
+    private static double nonNegative(double value) {
+        return value >= 0 ? value : 0.0;
+    } // also turns NaN into 0
 
     @Override
     public CandleSeries getCandles(
@@ -92,8 +149,6 @@ public class FinnhubMarketData implements MarketDataGateway {
                 timestamp);
     }
 
-    // ---------- HTTP ----------
-
     private JSONObject get(String path, String query) {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + path + "?" + query))
@@ -121,54 +176,4 @@ public class FinnhubMarketData implements MarketDataGateway {
             throw new MarketDataException("Finnhub sent a response that could not be read.", e);
         }
     }
-
-    private static void checkStatus(int status) {
-        if (status == 200) {
-            return;
-        }
-        if (status == 401) {
-            throw new MarketDataException("Finnhub rejected the API key. Check that it is correct.");
-        }
-        if (status == 403) {
-            throw new MarketDataException("Your Finnhub plan does not include this data.");
-        }
-        if (status == 429) {
-            throw new MarketDataException("Too many requests to Finnhub. Wait a minute and try again.");
-        }
-        if (status >= 500) {
-            throw new MarketDataException("Finnhub is having problems right now. Try again later.");
-        }
-        throw new MarketDataException("Finnhub returned an unexpected response (HTTP " + status + ").");
-    }
-
-    // ---------- helpers ----------
-
-    /** Where TimeFrame becomes Finnhub's vocabulary; entities never see these codes. */
-    private static String toResolution(TimeFrame timeFrame) {
-        switch (timeFrame) {
-            case ONE_MINUTE:      return "1";
-            case FIVE_MINUTES:    return "5";
-            case FIFTEEN_MINUTES: return "15";
-            case ONE_HOUR:        return "60";
-            case ONE_DAY:         return "D";
-            case ONE_WEEK:        return "W";
-            default:
-                throw new MarketDataException("Unsupported timeframe: " + timeFrame + ".");
-        }
-    }
-
-    private static String normalize(String symbol) {
-        if (symbol == null || symbol.isBlank()) {
-            throw new MarketDataException("Symbol is required.");
-        }
-        return symbol.trim().toUpperCase();
-    }
-
-    private static String encode(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
-    }
-
-    private static double nonNegative(double value) {
-        return value >= 0 ? value : 0.0;
-    } // also turns NaN into 0
 }

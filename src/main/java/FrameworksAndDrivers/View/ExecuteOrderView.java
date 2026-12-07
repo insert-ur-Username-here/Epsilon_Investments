@@ -3,15 +3,9 @@ package FrameworksAndDrivers.View;
 import InterfaceAdapter.ViewModel.ExecuteOrderViewModel;
 
 import javax.swing.*;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.Insets;
+import java.awt.*;
 
-public class ExecuteOrderView
-{
+public class ExecuteOrderView {
     private static final Color PANEL_BACKGROUND = new Color(237, 246, 250);
     private static final Color TEXT_COLOR = new Color(35, 51, 86);
     private static final Color BORDER_COLOR = new Color(181, 210, 222);
@@ -20,17 +14,14 @@ public class ExecuteOrderView
     private final JFrame myFrame;
     private final ExecuteOrderViewModel viewModel;
 
-    public ExecuteOrderView(JFrame myFrame, ExecuteOrderViewModel viewModel)
-    {
+    public ExecuteOrderView(JFrame myFrame, ExecuteOrderViewModel viewModel) {
         this.myFrame = myFrame;
         this.viewModel = viewModel;
     }
 
-    public void showExecutedOrders()
-    {
+    public void showExecutedOrders() {
         String detailsText = viewModel.getDetailsText();
-        if (detailsText.isEmpty())
-        {
+        if (detailsText.isEmpty()) {
             return;
         }
 
@@ -47,8 +38,7 @@ public class ExecuteOrderView
         dialog.setVisible(true);
     }
 
-    private JPanel createContent(String detailsText, JButton doneButton)
-    {
+    private JPanel createContent(String detailsText, JButton doneButton) {
         JPanel content = new JPanel(new BorderLayout(0, 16));
         content.setBackground(PANEL_BACKGROUND);
         content.setBorder(BorderFactory.createEmptyBorder(20, 24, 18, 24));

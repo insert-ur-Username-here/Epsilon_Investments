@@ -25,8 +25,19 @@ public final class IndicatorLine {
         this.panel = panel == null ? PRICE_PANEL : panel;
     }
 
-    public String getLabel() { return label; }
-    public List<Double> getValues() { return values; }
-    public String getPanel() { return panel; }
-    public boolean isOverlay() { return PRICE_PANEL.equals(panel); }
+    public String getLabel() {
+        return label;
+    }
+
+    public List<Double> getValues() {
+        return values;
+    }
+
+    public String getPanel() {
+        return panel;
+    }
+
+    public boolean isOverlay() {
+        return PRICE_PANEL.equals(panel);
+    }
 }

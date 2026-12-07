@@ -1,10 +1,10 @@
 package InterfaceAdapter.Presenter;
 
-import ApplicationBusinessRules.DeletePortfolio.*;
+import ApplicationBusinessRules.DeletePortfolio.DeletePortfolioOutputBoundary;
+import ApplicationBusinessRules.DeletePortfolio.DeletePortfolioOutputData;
 import InterfaceAdapter.ViewModel.DeletePortfolioViewModel;
 
-import javax.swing.SwingUtilities;
-
+import javax.swing.*;
 import java.util.Objects;
 
 public class DeletePortfolioPresenter implements DeletePortfolioOutputBoundary {

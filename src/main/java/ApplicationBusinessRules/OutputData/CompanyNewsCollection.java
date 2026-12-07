@@ -18,9 +18,8 @@ public class CompanyNewsCollection {
     private static final Pattern URL_PATTERN = Pattern.compile("\"url\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"");
     // Identifies the pattern of the "related" section to fetch for each news.
     private static final Pattern RELATED_PATTERN = Pattern.compile("\"related\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"");
-
-    private String CompanyName;
     private final ArrayList<CompanyNews> CollectionOfCompanyNews;
+    private String CompanyName;
 
 
     public CompanyNewsCollection(String data) {

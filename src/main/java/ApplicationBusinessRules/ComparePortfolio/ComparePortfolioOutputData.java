@@ -1,7 +1,9 @@
 package ApplicationBusinessRules.ComparePortfolio;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class ComparePortfolioOutputData {
 

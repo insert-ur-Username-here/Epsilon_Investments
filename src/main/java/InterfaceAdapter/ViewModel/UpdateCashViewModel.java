@@ -10,7 +10,9 @@ public class UpdateCashViewModel {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private UpdateCashState state = new UpdateCashState();
 
-    public UpdateCashState getState() { return state; }
+    public UpdateCashState getState() {
+        return state;
+    }
 
     public void setState(UpdateCashState state) {
         this.state = state;

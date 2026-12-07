@@ -1,4 +1,5 @@
 package ApplicationBusinessRules.UseCaseInteractor;
+
 import ApplicationBusinessRules.InputData.IndicatorSpec;
 import Entities.*;
 
@@ -12,7 +13,8 @@ IllegalArgumentException (from the entity constructors), which interactors prese
 
 public final class IndicatorFactory {
 
-    private IndicatorFactory() {}
+    private IndicatorFactory() {
+    }
 
     public static List<Indicator> create(List<IndicatorSpec> specs) {
         if (specs == null) {

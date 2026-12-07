@@ -1,14 +1,8 @@
 package FrameworksAndDrivers.View.Components;
 
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
+import javax.swing.*;
+import java.awt.*;
 import java.util.function.Consumer;
-
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JPanel;
 
 public class SidebarPanel extends JPanel {
 
@@ -17,7 +11,9 @@ public class SidebarPanel extends JPanel {
             AppScreen.SEARCH, AppScreen.MANAGE, AppScreen.MENU
     };
 
-    /** No page highlighted. Kept so existing callers still compile. */
+    /**
+     * No page highlighted. Kept so existing callers still compile.
+     */
     public SidebarPanel(Consumer<AppScreen> navigator) {
         this(null, navigator);
     }
@@ -35,6 +31,25 @@ public class SidebarPanel extends JPanel {
         }
     }
 
+    private static String label(AppScreen screen) {
+        switch (screen) {
+            case MENU:
+                return "Menu";
+            case PORTFOLIO:
+                return "Portfolio";
+            case STOCKS:
+                return "Stocks";
+            case NEWS:
+                return "News";
+            case SEARCH:
+                return "Search";
+            case MANAGE:
+                return "Manage";
+            default:
+                return screen.name();
+        }
+    }
+
     private void addNavigationButton(AppScreen screen, boolean isActive,
                                      Consumer<AppScreen> navigator) {
         JButton button = new JButton(label(screen));
@@ -49,17 +64,5 @@ public class SidebarPanel extends JPanel {
 
         button.addActionListener(e -> navigator.accept(screen));
         add(button);
-    }
-
-    private static String label(AppScreen screen) {
-        switch (screen) {
-            case MENU:      return "Menu";
-            case PORTFOLIO: return "Portfolio";
-            case STOCKS:    return "Stocks";
-            case NEWS:      return "News";
-            case SEARCH:    return "Search";
-            case MANAGE:    return "Manage";
-            default:        return screen.name();
-        }
     }
 }

@@ -1,61 +1,45 @@
-
 package View.Application;
 
 import ApplicationBusinessRules.CheckExposureBySecurity.CheckExposureBySecurityInteractor;
 import ApplicationBusinessRules.CheckPortfolioStatsByTime.CheckPortfolioStatsByTimeInteractor;
 import ApplicationBusinessRules.CreatePortfolio.CreatePortfolioInteractor;
-import ApplicationBusinessRules.DataAccessInterface.*;
+import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;
+import ApplicationBusinessRules.DataAccessInterface.PortfolioGetSetDataAccessInterface;
+import ApplicationBusinessRules.DataAccessInterface.PositionGateway;
+import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
 import ApplicationBusinessRules.DeletePortfolio.DeletePortfolioInteractor;
-import ApplicationBusinessRules.OutputBoundary.ExecuteOrderOutputBoundary;
 import ApplicationBusinessRules.UpdatePortfolioCash.CashOperation;
-import ApplicationBusinessRules.InputBoundary.ExitChartInputBoundary;
-import ApplicationBusinessRules.InputBoundary.LoadChartInputBoundary;
 import ApplicationBusinessRules.UpdatePortfolioCash.UpdatePortfolioCashInteractor;
 import ApplicationBusinessRules.UseCaseInteractor.ExecuteOrderUseCase;
-
-import ApplicationBusinessRules.UseCaseInteractor.ExitChart;
-import ApplicationBusinessRules.UseCaseInteractor.LoadChart;
+import ApplicationBusinessRules.UseCaseInteractor.LimitOrderUseCase;
 import ApplicationBusinessRules.UseCaseInteractor.MarketDataException;
+import ApplicationBusinessRules.UseCaseInteractor.MarketOrderUseCase;
 import Entities.Order;
 import Entities.Portfolio;
-
-import Entities.TimeFrame;
 import Entities.Transaction;
 import FrameworksAndDrivers.DataAccess.*;
 import FrameworksAndDrivers.Database.PortfolioDataStorage;
 import FrameworksAndDrivers.View.*;
 import FrameworksAndDrivers.View.Components.AppScreen;
-
 import InterfaceAdapter.Controller.*;
 import InterfaceAdapter.Presenter.*;
 import InterfaceAdapter.ViewModel.*;
 
-import ApplicationBusinessRules.DataAccessInterface.PositionGateway;
-import FrameworksAndDrivers.DataAccess.FakeMarketDataGateway;
-import FrameworksAndDrivers.DataAccess.PortfolioPositionGateway;
-
-import ApplicationBusinessRules.UseCaseInteractor.MarketOrderUseCase;
-import ApplicationBusinessRules.UseCaseInteractor.LimitOrderUseCase;
-
 import javax.swing.*;
-
+import javax.swing.Timer;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
+import java.util.*;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Supplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import static FrameworksAndDrivers.View.ChartView.toPage;
@@ -67,9 +51,53 @@ public class EpsilonInvestments {
     private final int width = 1200;
     private final int height = 800;
 
+    private static JDialog createStockPicker(JFrame owner, ChartFeature chartFeature) {
+        JDialog dialog = new JDialog(owner, "Stocks", false);
+        dialog.setDefaultCloseOperation(JDialog.HIDE_ON_CLOSE);
+
+        JTextField tickerField = new JTextField(14);
+        JButton openButton = new JButton("Open Chart");
+        openButton.addActionListener(event -> {
+            String symbol = tickerField.getText().trim();
+            if (!symbol.isEmpty()) {
+                dialog.setVisible(false);
+                chartFeature.showChart(symbol, null);
+            }
+        });
+
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
+        controls.add(new JLabel("Ticker symbol"));
+        controls.add(tickerField);
+        controls.add(openButton);
+        dialog.setContentPane(controls);
+        dialog.getRootPane().setDefaultButton(openButton);
+        dialog.pack();
+        return dialog;
+    }
+
+    // helper
+    private static MarketDataGateway createQuoteProvider() {
+        String key = System.getenv("FINNHUB_API_KEY");
+
+        if (key == null || key.isBlank()) {
+            System.out.println("FINNHUB_API_KEY is not set: using fake market data.");
+            return new FakeMarketDataGateway();
+        }
+
+        return new FinnhubMarketData(key);
+    }
+
+    // --------------------------------------------------
+    // Navigation
+    // --------------------------------------------------
+
     public void start() {
         start(new SussyPortfolio(), null);
     }
+
+    // --------------------------------------------------
+    // Account Refresh
+    // --------------------------------------------------
 
     public JFrame start(
             PortfolioGetSetDataAccessInterface portfolioDataAccess,
@@ -105,7 +133,7 @@ public class EpsilonInvestments {
                 ? null : new MarketDataCollector(quoteProvider, history, 30);
         MarketDataGateway marketData = collector == null ? quoteProvider
                 : new CachingMarketDataGateway(
-                        new LocalMarketDataGateway(quoteProvider, history, collector), 15_000);
+                new LocalMarketDataGateway(quoteProvider, history, collector), 15_000);
         StockDataAccessInterface fillPrices = stockDataAccess == null
                 ? new StockData(marketData) : stockDataAccess;
 
@@ -315,7 +343,7 @@ public class EpsilonInvestments {
                 currentPortfolio,
                 cashView
         );
-        
+
 
         // --------------------------------------------------
         // Account Actions
@@ -346,9 +374,7 @@ public class EpsilonInvestments {
             if (page == Page.NEWS) {
                 // the searcher opens its own window, like the chart does
                 new SearcherNavigator().navigateTo(Page.NEWS, symbol == null ? "" : symbol);
-            }
-            else if (page == Page.TRANSACTIONS)
-            {
+            } else if (page == Page.TRANSACTIONS) {
                 UUID portfolioId = activePortfolioId.get();
                 if (portfolioId == null) {
                     return;
@@ -383,8 +409,7 @@ public class EpsilonInvestments {
                 orderView.draw(orderFrame);
                 orderFrame.setLocationRelativeTo(myFrame);
                 orderFrame.setVisible(true);
-            }
-            else {
+            } else {
                 JOptionPane.showMessageDialog(myFrame, page + " isn't available yet.");
             }
         });
@@ -542,10 +567,6 @@ public class EpsilonInvestments {
         return myFrame;
     }
 
-    // --------------------------------------------------
-    // Navigation
-    // --------------------------------------------------
-
     public void handleNavigate(Page page, String symbol) {
 
         if (page == null) {
@@ -577,10 +598,6 @@ public class EpsilonInvestments {
         }
     }
 
-    // --------------------------------------------------
-    // Account Refresh
-    // --------------------------------------------------
-
     private void refreshAccount(
             AccountView accountView,
             ApplicationBusinessRules.PortfolioDataAccessInterface storage,
@@ -609,41 +626,5 @@ public class EpsilonInvestments {
                 })
                 .collect(Collectors.toList());
         accountView.setTransactions(transactions);
-    }
-
-    private static JDialog createStockPicker(JFrame owner, ChartFeature chartFeature) {
-        JDialog dialog = new JDialog(owner, "Stocks", false);
-        dialog.setDefaultCloseOperation(JDialog.HIDE_ON_CLOSE);
-
-        JTextField tickerField = new JTextField(14);
-        JButton openButton = new JButton("Open Chart");
-        openButton.addActionListener(event -> {
-            String symbol = tickerField.getText().trim();
-            if (!symbol.isEmpty()) {
-                dialog.setVisible(false);
-                chartFeature.showChart(symbol, null);
-            }
-        });
-
-        JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 8));
-        controls.add(new JLabel("Ticker symbol"));
-        controls.add(tickerField);
-        controls.add(openButton);
-        dialog.setContentPane(controls);
-        dialog.getRootPane().setDefaultButton(openButton);
-        dialog.pack();
-        return dialog;
-    }
-
-    // helper
-    private static MarketDataGateway createQuoteProvider() {
-        String key = System.getenv("FINNHUB_API_KEY");
-
-        if (key == null || key.isBlank()) {
-            System.out.println("FINNHUB_API_KEY is not set: using fake market data.");
-            return new FakeMarketDataGateway();
-        }
-
-        return new FinnhubMarketData(key);
     }
 }

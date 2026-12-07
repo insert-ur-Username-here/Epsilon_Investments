@@ -1,4 +1,3 @@
-
 package FrameworksAndDrivers.DataAccess;
 
 import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;

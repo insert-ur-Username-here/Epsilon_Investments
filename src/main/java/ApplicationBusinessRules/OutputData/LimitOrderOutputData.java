@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 
 public class LimitOrderOutputData {
 
-    private boolean success;
+    private final boolean success;
     private String company;
     private String buyOrSell;
     private int quantity;

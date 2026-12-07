@@ -10,8 +10,7 @@ import java.awt.*;
 import java.math.BigDecimal;
 import java.util.function.BooleanSupplier;
 
-public class OrderView implements ViewInterface
-{
+public class OrderView implements ViewInterface {
     private final MarketOrderController marketOrderController;
     private final LimitOrderController limitOrderController;
     private final OrderViewModel viewModel;
@@ -22,8 +21,7 @@ public class OrderView implements ViewInterface
 
     public OrderView(MarketOrderController marketOrderController, LimitOrderController limitOrderController,
                      OrderViewModel viewModel, String company, BigDecimal cashBalance,
-                     StockDataAccessInterface stockData, BooleanSupplier isPortfolioActive)
-    {
+                     StockDataAccessInterface stockData, BooleanSupplier isPortfolioActive) {
         this.marketOrderController = marketOrderController;
         this.limitOrderController = limitOrderController;
         this.viewModel = viewModel;
@@ -34,8 +32,7 @@ public class OrderView implements ViewInterface
     }
 
     @Override
-    public void draw(JFrame myFrame)
-    {
+    public void draw(JFrame myFrame) {
         Container contentContainer = myFrame.getContentPane();
         int width = contentContainer.getWidth();
         int height = contentContainer.getHeight();
@@ -63,20 +60,20 @@ public class OrderView implements ViewInterface
 
         JLabel cashLabel = new JLabel(String.format("Cash Balance: $%,.2f", cashBalance));
         cashLabel.setFont(new Font("Dialog", Font.BOLD, 24));
-        cashLabel.setBounds(width * 25 / 100, height * 20 / 100, width * 40 / 100,height * 8 / 100);
+        cashLabel.setBounds(width * 25 / 100, height * 20 / 100, width * 40 / 100, height * 8 / 100);
         myFrame.add(cashLabel);
 
         String[] buyOrSell = {"Buy", "Sell"};
         JComboBox<String> buyOrSellComboBox = new JComboBox<>(buyOrSell);
         buyOrSellComboBox.setFont(new Font("Dialog", Font.PLAIN, 24));
         buyOrSellComboBox.setBounds(width * 85 / 100, height * 20 / 100,
-                                 width * 10 / 100, height * 8 / 100);
+                width * 10 / 100, height * 8 / 100);
         myFrame.add(buyOrSellComboBox);
 
         CardLayout cardLayout = new CardLayout();
         JPanel orderPanel = new JPanel(cardLayout);
         orderPanel.setBounds(width * 25 / 100, height * 30 / 100,
-                          width * 70 / 100, height * 60 / 100);
+                width * 70 / 100, height * 60 / 100);
         orderPanel.setBackground(Color.LIGHT_GRAY);
         orderPanel.setBorder(BorderFactory.createLineBorder(Color.BLACK, 4, true));
 
@@ -99,8 +96,7 @@ public class OrderView implements ViewInterface
         orderOptions.addActionListener(e ->
         {
             String selected = (String) orderOptions.getSelectedItem();
-            if (selected != null)
-            {
+            if (selected != null) {
                 marketPanel.clearText();
                 limitPanel.clearText();
                 cardLayout.show(orderPanel, selected);

@@ -1,6 +1,7 @@
 package InterfaceAdapter.Presenter;
 
-import ApplicationBusinessRules.CreatePortfolio.*;
+import ApplicationBusinessRules.CreatePortfolio.CreatePortfolioOutputBoundary;
+import ApplicationBusinessRules.CreatePortfolio.CreatePortfolioOutputData;
 import InterfaceAdapter.ViewModel.CreatePortfolioViewModel;
 
 public class CreatePortfolioPresenter implements CreatePortfolioOutputBoundary {

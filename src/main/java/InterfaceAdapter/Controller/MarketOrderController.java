@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 public class MarketOrderController {
 
-    private MarketOrderInputBoundary useCase;
+    private final MarketOrderInputBoundary useCase;
 
     public MarketOrderController(MarketOrderInputBoundary useCase) {
         this.useCase = useCase;

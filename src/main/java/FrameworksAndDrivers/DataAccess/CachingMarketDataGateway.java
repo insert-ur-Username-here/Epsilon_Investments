@@ -17,20 +17,9 @@ Candles pass straight through, since every request asks for a different time ran
 
 public class CachingMarketDataGateway implements MarketDataGateway {
 
-    private static final class Cached {
-        final Quote quote;
-        final long fetchedAtMillis;
-
-        Cached(Quote quote, long fetchedAtMillis) {
-            this.quote = quote;
-            this.fetchedAtMillis = fetchedAtMillis;
-        }
-    }
-
     private final MarketDataGateway delegate;
     private final long ttlMillis;
     private final Map<String, Cached> quotes = new HashMap<>();
-
     public CachingMarketDataGateway(MarketDataGateway delegate, long ttlMillis) {
         this.delegate = Objects.requireNonNull(delegate);
         if (ttlMillis < 0) {
@@ -58,5 +47,15 @@ public class CachingMarketDataGateway implements MarketDataGateway {
             quotes.put(key, new Cached(fresh, System.currentTimeMillis()));
         }
         return fresh;
+    }
+
+    private static final class Cached {
+        final Quote quote;
+        final long fetchedAtMillis;
+
+        Cached(Quote quote, long fetchedAtMillis) {
+            this.quote = quote;
+            this.fetchedAtMillis = fetchedAtMillis;
+        }
     }
 }

@@ -19,29 +19,29 @@ public class CompanyNews {
         return this.CompanyName;
     }
 
-    public String getHeadline() {
-        return this.headline;
-    }
-
-    public String getSummary() {
-        return this.summary;
-    }
-
-    public String getURL() {
-        return this.URL;
-    }
-
     //setters
     public void setCompanyName(String companyName) {
         this.CompanyName = companyName;
+    }
+
+    public String getHeadline() {
+        return this.headline;
     }
 
     public void setHeadline(String headline) {
         this.headline = headline;
     }
 
+    public String getSummary() {
+        return this.summary;
+    }
+
     public void setSummary(String summary) {
         this.summary = summary;
+    }
+
+    public String getURL() {
+        return this.URL;
     }
 
     public void setURL(String URL) {

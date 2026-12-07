@@ -13,8 +13,16 @@ public final class PositionMarker {
         this.profitable = profitable;
     }
 
-    public double getPrice() { return price; }
-    public String getLabel() { return label; }
-    public boolean isProfitable() { return profitable; }
+    public double getPrice() {
+        return price;
+    }
+
+    public String getLabel() {
+        return label;
+    }
+
+    public boolean isProfitable() {
+        return profitable;
+    }
 
 }

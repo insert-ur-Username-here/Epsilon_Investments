@@ -13,7 +13,9 @@ public class ExposureController {
         this.interactor = interactor;
     }
 
-    /** searchQuery may be null or blank to show every security. */
+    /**
+     * searchQuery may be null or blank to show every security.
+     */
     public void checkExposure(UUID portfolioId, String searchQuery) {
         interactor.execute(new CheckExposureBySecurityInputData(portfolioId, searchQuery));
     }

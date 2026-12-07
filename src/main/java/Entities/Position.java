@@ -30,18 +30,33 @@ public final class Position {
         this.averagePrice = averagePrice;
     }
 
-    public String getSymbol() { return symbol; }
-    public PositionSide getSide() { return side; }
-    public int getQuantity() { return quantity; }
-    public double getAveragePrice() { return averagePrice; }
+    public String getSymbol() {
+        return symbol;
+    }
 
-    /** Profit or loss at the given price. A short gains when the price falls. */
+    public PositionSide getSide() {
+        return side;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public double getAveragePrice() {
+        return averagePrice;
+    }
+
+    /**
+     * Profit or loss at the given price. A short gains when the price falls.
+     */
     public double unrealizedPnl(double currentPrice) {
         double perShare = currentPrice - averagePrice;
         return (side == PositionSide.LONG ? perShare : -perShare) * quantity;
     }
 
-    /** This position after adding more shares on the same side; the average price is weighted. */
+    /**
+     * This position after adding more shares on the same side; the average price is weighted.
+     */
     public Position adding(int extraQuantity, double price) {
         if (extraQuantity <= 0) {
             throw new IllegalArgumentException("Quantity must be positive");
@@ -51,7 +66,9 @@ public final class Position {
         return new Position(symbol, side, total, average);
     }
 
-    /** This position after closing some shares; empty when fully closed. The average price doesn't change. */
+    /**
+     * This position after closing some shares; empty when fully closed. The average price doesn't change.
+     */
     public Optional<Position> reducing(int closedQuantity) {
         if (closedQuantity <= 0 || closedQuantity > quantity) {
             throw new IllegalArgumentException("Invalid quantity to close: " + closedQuantity);

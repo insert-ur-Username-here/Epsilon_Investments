@@ -9,15 +9,24 @@ public class ChartViewModel {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private ChartState state = new ChartState();
 
-    public ChartState getState() { return state; }
-    public void setState(ChartState state) { this.state = state; }
+    public ChartState getState() {
+        return state;
+    }
 
-    /** Tells the view to redraw. */
+    public void setState(ChartState state) {
+        this.state = state;
+    }
+
+    /**
+     * Tells the view to redraw.
+     */
     public void firePropertyChanged() {
         support.firePropertyChange(STATE_PROPERTY, null, state);
     }
 
-    /** Notifies other listeners that something has changed, */
+    /**
+     * Notifies other listeners that something has changed,
+     */
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
     }

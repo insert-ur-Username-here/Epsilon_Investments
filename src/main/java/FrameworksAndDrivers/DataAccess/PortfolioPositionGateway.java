@@ -1,7 +1,7 @@
 package FrameworksAndDrivers.DataAccess;
 
-import ApplicationBusinessRules.PortfolioDataAccessInterface;
 import ApplicationBusinessRules.DataAccessInterface.PositionGateway;
+import ApplicationBusinessRules.PortfolioDataAccessInterface;
 import Entities.Portfolio;
 import Entities.Position;
 

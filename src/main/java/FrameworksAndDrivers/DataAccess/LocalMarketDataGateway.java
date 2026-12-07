@@ -1,4 +1,3 @@
-
 package FrameworksAndDrivers.DataAccess;
 
 import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;
@@ -8,15 +7,10 @@ import Entities.CandleSeries;
 import Entities.Quote;
 import Entities.TimeFrame;
 
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.time.temporal.TemporalAdjusters;
-import java.time.DayOfWeek;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.TreeMap;
 
 public class LocalMarketDataGateway implements MarketDataGateway {

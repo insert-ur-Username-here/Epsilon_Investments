@@ -1,8 +1,8 @@
 package ApplicationBusinessRules.ComparePortfolio;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 import java.util.Objects;
+import java.util.UUID;
 
 public class PortfolioMetricResult {
 

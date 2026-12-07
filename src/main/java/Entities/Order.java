@@ -11,11 +11,11 @@ already executed, average execution price, current order state, created time
  */
 public abstract class Order implements Cloneable {
 
-    private String company;       // Company Code
-    private String buyOrSell;     // "BUY" or "SELL"
-    private int quantity;         // how many shares the order wants
+    private final String company;       // Company Code
+    private final String buyOrSell;     // "BUY" or "SELL"
+    private final int quantity;         // how many shares the order wants
+    private final BigDecimal price;     // the price the order can execute at
     private int filledQuantity;   // how many shares have traded so far
-    private BigDecimal price;     // the price the order can execute at
     private BigDecimal reservedCash = BigDecimal.ZERO;
 
     // The Order class

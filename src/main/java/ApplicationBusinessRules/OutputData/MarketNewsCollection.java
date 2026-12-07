@@ -11,9 +11,8 @@ public class MarketNewsCollection {
 
     // Identifies the pattern for the category.
     private static final Pattern CATEGORY_PATTERN = Pattern.compile("\"category\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"");
-
-    private String Category;
     private final ArrayList<MarketNews> CollectionOfMarketNews;
+    private String Category;
 
 
     public MarketNewsCollection(String data, String category) {

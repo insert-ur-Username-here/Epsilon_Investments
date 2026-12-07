@@ -1,7 +1,10 @@
 package InterfaceAdapter.Presenter;
 
-import InterfaceAdapter.ViewModel.*;
 import Entities.*;
+import InterfaceAdapter.ViewModel.CandleRow;
+import InterfaceAdapter.ViewModel.ChartState;
+import InterfaceAdapter.ViewModel.IndicatorLine;
+import InterfaceAdapter.ViewModel.PositionMarker;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +12,8 @@ import java.util.Locale;
 
 public final class ChartStateMapper {
 
-    private ChartStateMapper() {}
+    private ChartStateMapper() {
+    }
 
     public static ChartState toState(TimeFrame timeFrame, CandleSeries candles, Quote quote,
                                      List<IndicatorSeries> indicators, List<Position> positions) {
@@ -59,7 +63,9 @@ public final class ChartStateMapper {
         return state;
     }
 
-    /** Oscillators can't share the price axis, so each gets its own panel. */
+    /**
+     * Oscillators can't share the price axis, so each gets its own panel.
+     */
     private static String panelFor(String indicatorName) {
         if (indicatorName.startsWith("RSI")) return IndicatorLine.RSI_PANEL;
         if (indicatorName.startsWith("MACD")) return IndicatorLine.MACD_PANEL;

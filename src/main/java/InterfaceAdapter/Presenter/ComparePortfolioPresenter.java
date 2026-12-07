@@ -1,11 +1,16 @@
 package InterfaceAdapter.Presenter;
 
-import ApplicationBusinessRules.ComparePortfolio.*;
-import InterfaceAdapter.ViewModel.*;
+import ApplicationBusinessRules.ComparePortfolio.ComparePortfolioOutputBoundary;
+import ApplicationBusinessRules.ComparePortfolio.ComparePortfolioOutputData;
+import ApplicationBusinessRules.ComparePortfolio.PortfolioMetricResult;
+import InterfaceAdapter.ViewModel.ComparePortfolioViewModel;
+import InterfaceAdapter.ViewModel.ComparisonRowViewModel;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class ComparePortfolioPresenter
         implements ComparePortfolioOutputBoundary {

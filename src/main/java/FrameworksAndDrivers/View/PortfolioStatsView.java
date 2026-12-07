@@ -1,17 +1,13 @@
-
 package FrameworksAndDrivers.View;
 
-import ApplicationBusinessRules.CheckPortfolioStatsByTime.StatsTimeRange;
 import ApplicationBusinessRules.CheckPortfolioStatsByTime.HistoryEntry;
+import ApplicationBusinessRules.CheckPortfolioStatsByTime.StatsTimeRange;
 import ApplicationBusinessRules.UpdatePortfolioCash.CashOperation;
-
 import FrameworksAndDrivers.View.Components.AppScreen;
 import FrameworksAndDrivers.View.Components.SidebarPanel;
-
 import InterfaceAdapter.Controller.PortfolioStatsController;
 import InterfaceAdapter.ViewModel.PortfolioStatsState;
 import InterfaceAdapter.ViewModel.PortfolioStatsViewModel;
-
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
@@ -22,7 +18,6 @@ import org.jfree.data.time.TimeSeries;
 import org.jfree.data.time.TimeSeriesCollection;
 
 import javax.swing.*;
-
 import java.awt.*;
 import java.time.LocalDate;
 import java.util.List;
@@ -53,9 +48,6 @@ public class PortfolioStatsView implements ViewInterface {
     private final PortfolioStatsViewModel viewModel;
     private final Supplier<UUID> portfolioIdSupplier;
     private final UpdateCashView cashView;
-
-    private JFrame parentFrame;
-
     private final JLabel nameLabel = new JLabel("Performance");
     private final JLabel dateRangeLabel = new JLabel(" ");
     private final JLabel startLabel = new JLabel("--");
@@ -63,20 +55,15 @@ public class PortfolioStatsView implements ViewInterface {
     private final JLabel changeLabel = new JLabel("--");
     private final JLabel returnLabel = new JLabel("--");
     private final JLabel statusLabel = new JLabel(" ");
-
     private final JLabel cashBalanceLabel = new JLabel("$0.00");
-
     private final JButton depositButton = new JButton("Deposit");
     private final JButton withdrawButton = new JButton("Withdraw");
-
     private final ChartPanel chartPanel = new ChartPanel(null);
-
     private final JToggleButton[] rangeButtons =
             new JToggleButton[RANGES.length];
-
     private final JList<String> historyList =
             new JList<>(new DefaultListModel<>());
-
+    private JFrame parentFrame;
     private StatsTimeRange currentRange = StatsTimeRange.MONTH;
 
     public PortfolioStatsView(
@@ -377,8 +364,8 @@ public class PortfolioStatsView implements ViewInterface {
         Color color = state.getChangeSign() > 0
                 ? UP
                 : state.getChangeSign() < 0
-                  ? DOWN
-                  : Color.GRAY;
+                ? DOWN
+                : Color.GRAY;
 
         changeLabel.setForeground(color);
         returnLabel.setForeground(color);

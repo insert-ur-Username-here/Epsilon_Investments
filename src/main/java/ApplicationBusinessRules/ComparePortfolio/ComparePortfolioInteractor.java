@@ -1,8 +1,8 @@
 package ApplicationBusinessRules.ComparePortfolio;
 
+import ApplicationBusinessRules.PortfolioDataAccessInterface;
 import Entities.Portfolio;
 import Entities.PortfolioSnapshot;
-import ApplicationBusinessRules.PortfolioDataAccessInterface;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -37,6 +37,23 @@ public class ComparePortfolioInteractor implements ComparePortfolioInputBoundary
         );
     }
 
+    private static List<UUID> getUuids(ComparePortfolioInputData inputData) {
+        List<UUID> portfolioIds = inputData.getPortfolioIds();
+
+        // Checks
+        if (portfolioIds == null || portfolioIds.size() < 2) {
+            throw new IllegalArgumentException(
+                    "At least two portfolios are required."
+            );
+        }
+        if (new HashSet<>(portfolioIds).size() != portfolioIds.size()) {
+            throw new IllegalArgumentException(
+                    "Duplicate portfolio IDs are not allowed."
+            );
+        }
+
+        return portfolioIds;
+    }
 
     // Execute
     @Override
@@ -192,25 +209,6 @@ public class ComparePortfolioInteractor implements ComparePortfolioInputBoundary
             );
         }
     }
-
-    private static List<UUID> getUuids(ComparePortfolioInputData inputData) {
-        List<UUID> portfolioIds = inputData.getPortfolioIds();
-
-        // Checks
-        if (portfolioIds == null || portfolioIds.size() < 2) {
-            throw new IllegalArgumentException(
-                    "At least two portfolios are required."
-            );
-        }
-        if (new HashSet<>(portfolioIds).size() != portfolioIds.size()) {
-            throw new IllegalArgumentException(
-                    "Duplicate portfolio IDs are not allowed."
-            );
-        }
-
-        return portfolioIds;
-    }
-
 
     // Portfolio return calculations
     private Map<LocalDate, BigDecimal> calculateDailyReturns(

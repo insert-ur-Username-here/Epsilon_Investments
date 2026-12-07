@@ -2,16 +2,12 @@ package ApplicationBusinessRules.UseCaseInteractor;
 
 import ApplicationBusinessRules.DataAccessInterface.ChartSessionRepository;
 import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;
+import ApplicationBusinessRules.DataAccessInterface.PositionGateway;
 import ApplicationBusinessRules.InputBoundary.LoadChartInputBoundary;
 import ApplicationBusinessRules.InputData.LoadChartInputData;
 import ApplicationBusinessRules.OutputBoundary.LoadChartOutputBoundary;
 import ApplicationBusinessRules.OutputData.LoadChartOutputData;
-import ApplicationBusinessRules.DataAccessInterface.PositionGateway;
-import Entities.CandleSeries;
-import Entities.Indicator;
-import Entities.Quote;
-import Entities.TimeFrame;
-import Entities.Position;
+import Entities.*;
 
 import java.util.List;
 
@@ -85,7 +81,9 @@ public class LoadChart implements LoadChartInputBoundary {
 
     }
 
-    /** Positions are an overlay, so we need to account for errors. */
+    /**
+     * Positions are an overlay, so we need to account for errors.
+     */
     private List<Position> loadPositions(String symbol) {
         try {
             List<Position> positions = positionGateway.getPositions(symbol);

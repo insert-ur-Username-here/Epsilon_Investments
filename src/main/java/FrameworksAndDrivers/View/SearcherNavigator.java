@@ -6,8 +6,7 @@ import InterfaceAdapter.Controller.SearcherController;
 import InterfaceAdapter.Presenter.SearcherPresenter;
 import InterfaceAdapter.ViewModel.SearcherViewModel;
 
-import javax.swing.JFrame;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 
 public class SearcherNavigator implements Navigator {
 

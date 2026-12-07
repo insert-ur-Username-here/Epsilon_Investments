@@ -1,10 +1,5 @@
 [
   {
-    "portfolioId": "f62ff812-9a52-41a2-80eb-f63526c19c55",
-    "portfolioName": "12",
-    "dateCreated": "2026-12-07T01:00:59.824919900",
-    "cashBalance": 12.00,
-    "portfolioValue": 12.00,
     "portfolioId": "22c67fe3-eb37-4367-9e82-d5715549c676",
     "portfolioName": "idk",
     "dateCreated": "2026-12-06T14:19:27.532784900",
@@ -18,80 +13,6 @@
     "externalCashFlowSinceLastSnapshot": 0
   },
   {
-    "portfolioId": "e82c1a85-1759-419c-ad07-a4a0d7cf3f0a",
-    "portfolioName": "12",
-    "dateCreated": "2026-12-07T01:01:16.607291100",
-    "cashBalance": 1111111111109486830,
-    "portfolioValue": 1111111111111111111,
-    "positions": {
-      "AAPL": {
-        "symbol": "AAPL",
-        "side": "LONG",
-        "quantity": 24243,
-        "averagePrice": 67.0
-      }
-    },
-    "orders": [
-      {
-        "company": "AAPL",
-        "buyOrSell": "BUY",
-        "quantity": 1,
-        "filledQuantity": 1,
-        "price": 67,
-        "reservedCash": 0,
-        "orderType": "market"
-      },
-      {
-        "company": "AAPL",
-        "buyOrSell": "BUY",
-        "quantity": 12121,
-        "filledQuantity": 12121,
-        "price": 67,
-        "reservedCash": 0,
-        "orderType": "market"
-      },
-      {
-        "company": "AAPL",
-        "buyOrSell": "BUY",
-        "quantity": 12121,
-        "filledQuantity": 12121,
-        "price": 67,
-        "reservedCash": 0,
-        "orderType": "market"
-      }
-    ],
-    "transactions": [
-      {
-        "transactionId": "c772b6c1-1ef4-4c21-b7ec-67e53d6ad23a",
-        "executedAt": "2026-12-07T01:01:45.999147300",
-        "company": "AAPL",
-        "buyOrSell": "BUY",
-        "filledQuantity": 1,
-        "executionPrice": 67,
-        "fees": 0,
-        "multiplier": 1
-      },
-      {
-        "transactionId": "0e4447fa-2058-4090-8ca2-caca01d65ff1",
-        "executedAt": "2026-12-07T01:06:58.149796300",
-        "company": "AAPL",
-        "buyOrSell": "BUY",
-        "filledQuantity": 12121,
-        "executionPrice": 67,
-        "fees": 0,
-        "multiplier": 1
-      },
-      {
-        "transactionId": "c2b7e775-38ee-49a8-839a-c146d708a717",
-        "executedAt": "2026-12-07T01:07:02.177077700",
-        "company": "AAPL",
-        "buyOrSell": "BUY",
-        "filledQuantity": 12121,
-        "executionPrice": 67,
-        "fees": 0,
-        "multiplier": 1
-      }
-    ],
     "portfolioId": "07c48b25-0960-4e1a-be47-50c2264a8cb0",
     "portfolioName": "sussy portfolio",
     "dateCreated": "2026-12-06T14:44:28.836510400",
@@ -173,11 +94,58 @@
     "portfolioId": "d7d8dffe-72ea-4811-a0d9-a3660b673d86",
     "portfolioName": "sussy portfolio",
     "dateCreated": "2026-12-06T20:19:22.608477100",
-    "cashBalance": 9999,
+    "cashBalance": 2562,
     "portfolioValue": 9999,
-    "positions": {},
-    "orders": [],
-    "transactions": [],
+    "positions": {
+      "AAPL": {
+        "symbol": "AAPL",
+        "side": "LONG",
+        "quantity": 111,
+        "averagePrice": 67.0
+      }
+    },
+    "orders": [
+      {
+        "company": "AAPL",
+        "buyOrSell": "BUY",
+        "quantity": 123,
+        "filledQuantity": 123,
+        "price": 67,
+        "reservedCash": 0,
+        "orderType": "market"
+      },
+      {
+        "company": "AAPL",
+        "buyOrSell": "SELL",
+        "quantity": 12,
+        "filledQuantity": 12,
+        "price": 67,
+        "reservedCash": 0,
+        "orderType": "market"
+      }
+    ],
+    "transactions": [
+      {
+        "transactionId": "784cd9f7-4df9-4e60-be7f-7f5b4f0ba8ce",
+        "executedAt": "2026-12-07T02:48:30.653249400",
+        "company": "AAPL",
+        "buyOrSell": "BUY",
+        "filledQuantity": 123,
+        "executionPrice": 67,
+        "fees": 0,
+        "multiplier": 1
+      },
+      {
+        "transactionId": "34955bdb-5380-4ba5-9bc5-f6cb7f010574",
+        "executedAt": "2026-12-07T02:48:48.837600400",
+        "company": "AAPL",
+        "buyOrSell": "SELL",
+        "filledQuantity": 12,
+        "executionPrice": 67,
+        "fees": 0,
+        "multiplier": 1
+      }
+    ],
     "dailySnapshots": {},
     "cashTransactions": [],
     "externalCashFlowSinceLastSnapshot": 0
@@ -196,11 +164,6 @@
     "externalCashFlowSinceLastSnapshot": 0
   },
   {
-    "portfolioId": "3fda60d3-2257-4a89-bf18-f979230a3627",
-    "portfolioName": "121",
-    "dateCreated": "2026-12-07T01:01:35.075540400",
-    "cashBalance": 12121,
-    "portfolioValue": 12121,
     "portfolioId": "6ca7c569-a86d-4dac-acc2-d62f8f1cac78",
     "portfolioName": "sussy portfolio",
     "dateCreated": "2026-12-06T14:40:43.688818900",

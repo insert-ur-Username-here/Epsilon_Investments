@@ -10,9 +10,13 @@ public class ExposureViewModel {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private ExposureState state = new ExposureState();
 
-    public ExposureState getState() { return state; }
+    public ExposureState getState() {
+        return state;
+    }
 
-    /** Replaces the state and always notifies listeners. */
+    /**
+     * Replaces the state and always notifies listeners.
+     */
     public void setState(ExposureState state) {
         this.state = state;
         support.firePropertyChange(STATE_PROPERTY, null, state);

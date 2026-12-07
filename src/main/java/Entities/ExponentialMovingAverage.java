@@ -19,21 +19,9 @@ public final class ExponentialMovingAverage implements Indicator {
         this.period = period;
     }
 
-    @Override
-    public String name() {
-        return "EMA(" + period + ")";
-    }
-
-    @Override
-    public IndicatorSeries calculate(CandleSeries candles) {
-        if (candles == null) {
-            throw new IllegalArgumentException("Candles are required");
-        }
-        return IndicatorSeries.singleLine(name(), candles.timestamps(),
-                compute(candles.closes(), period));
-    }
-
-    /** EMA over any list. Leading NaNs are skipped; the EMA starts once `period` real values exist. */
+    /**
+     * EMA over any list. Leading NaNs are skipped; the EMA starts once `period` real values exist.
+     */
     static List<Double> compute(List<Double> values, int period) {
         int n = values.size();
         List<Double> out = new ArrayList<>(Collections.nCopies(n, Double.NaN));
@@ -60,5 +48,19 @@ public final class ExponentialMovingAverage implements Indicator {
             out.set(i, ema);
         }
         return out;
+    }
+
+    @Override
+    public String name() {
+        return "EMA(" + period + ")";
+    }
+
+    @Override
+    public IndicatorSeries calculate(CandleSeries candles) {
+        if (candles == null) {
+            throw new IllegalArgumentException("Candles are required");
+        }
+        return IndicatorSeries.singleLine(name(), candles.timestamps(),
+                compute(candles.closes(), period));
     }
 }

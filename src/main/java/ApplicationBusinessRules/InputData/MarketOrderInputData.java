@@ -4,10 +4,10 @@ import java.math.BigDecimal;
 
 public class MarketOrderInputData {
 
-    private String company;
-    private String buyOrSell;
-    private int quantity;
     private final BigDecimal price;
+    private final String company;
+    private final String buyOrSell;
+    private final int quantity;
 
     public MarketOrderInputData(String company, String buyOrSell, int quantity, BigDecimal price) {
         this.company = company;

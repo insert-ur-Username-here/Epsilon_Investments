@@ -16,7 +16,7 @@ import InterfaceAdapter.Presenter.LoadChartPresenter;
 import InterfaceAdapter.ViewModel.ChartViewModel;
 
 import javax.swing.*;
-import java.awt.Frame;
+import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
@@ -46,7 +46,9 @@ public class ChartFeature {
         this.navigator = Objects.requireNonNull(navigator);
     }
 
-    /** Opens this stock's chart in its own window, or brings its window to the front if it's already open. */
+    /**
+     * Opens this stock's chart in its own window, or brings its window to the front if it's already open.
+     */
     public void showChart(String symbol, String companyName) {
         if (symbol == null || symbol.isBlank()) {
             return;
@@ -81,7 +83,9 @@ public class ChartFeature {
         view.open(key, companyName);
     }
 
-    /** Closes every chart window. Call when the main window closes. */
+    /**
+     * Closes every chart window. Call when the main window closes.
+     */
     public void closeAllWindows() {
         for (JFrame window : new ArrayList<>(windows.values())) {
             window.dispose();

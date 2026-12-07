@@ -1,22 +1,22 @@
 package FrameworksAndDrivers.View;
 
-import javax.swing.*;
+import InterfaceAdapter.Controller.CreatePortfolioController;
+import InterfaceAdapter.Controller.DeletePortfolioController;
+import InterfaceAdapter.ViewModel.CreatePortfolioViewModel;
+import InterfaceAdapter.ViewModel.DeletePortfolioViewModel;
 
+import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.math.BigDecimal;
-import java.util.UUID;
 import java.util.List;
 import java.util.Objects;
-
-import FrameworksAndDrivers.View.ViewInterface;
-import InterfaceAdapter.Controller.CreatePortfolioController;
-import InterfaceAdapter.Controller.DeletePortfolioController;
-
-import InterfaceAdapter.ViewModel.CreatePortfolioViewModel;
-import InterfaceAdapter.ViewModel.DeletePortfolioViewModel;
+import java.util.UUID;
 
 public class StartView implements ViewInterface {
 
@@ -36,7 +36,7 @@ public class StartView implements ViewInterface {
     private final DeletePortfolioViewModel deleteViewModel;
 
     // UI components
-    private DefaultListModel<PortfolioItem> portfolioModel;
+    private final DefaultListModel<PortfolioItem> portfolioModel;
     private JList<PortfolioItem> portfolioList;
 
     private JButton createButton;

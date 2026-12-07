@@ -1,9 +1,9 @@
 package ApplicationBusinessRules.UseCaseInteractor;
 
 import ApplicationBusinessRules.InputData.SearchStringInput;
+import ApplicationBusinessRules.OutputBoundary.SearcherOutputBoundary;
 import ApplicationBusinessRules.OutputData.CompanyNewsCollection;
 import ApplicationBusinessRules.OutputData.MarketNewsCollection;
-import ApplicationBusinessRules.OutputBoundary.SearcherOutputBoundary;
 import ApplicationBusinessRules.Searcher;
 
 public class SearcherInteractor {
@@ -12,6 +12,10 @@ public class SearcherInteractor {
 
     public SearcherInteractor(SearcherOutputBoundary presenter) {
         this.presenter = presenter;
+    }
+
+    public static String getInvalidInputResponse() {
+        return "Invalid input. Please enter a valid company or select a market category.";
     }
 
     public void executeCompanyNews(SearchStringInput input) {
@@ -58,9 +62,5 @@ public class SearcherInteractor {
         String category = input.getInput().trim();
         String json = Searcher.getMarketNews(category);
         return new MarketNewsCollection(json, category);
-    }
-
-    public static String getInvalidInputResponse() {
-        return "Invalid input. Please enter a valid company or select a market category.";
     }
 }

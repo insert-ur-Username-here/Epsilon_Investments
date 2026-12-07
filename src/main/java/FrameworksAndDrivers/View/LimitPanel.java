@@ -7,8 +7,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.math.BigDecimal;
 
-public class LimitPanel extends JPanel
-{
+public class LimitPanel extends JPanel {
 
     private final JLabel amountText = new JLabel("Amount: ");
     private final JTextField amountTextField = new JTextField(8);
@@ -17,8 +16,7 @@ public class LimitPanel extends JPanel
     private final JTextField priceTextField = new JTextField(8);
     private final String company;
 
-    public LimitPanel(LimitOrderController limitOrderController, OrderViewModel viewModel, JComboBox<String> buyOrSellBox, OrderSuccessPanel successPanel, JPanel orderPanel, CardLayout cardLayout, String company)
-    {
+    public LimitPanel(LimitOrderController limitOrderController, OrderViewModel viewModel, JComboBox<String> buyOrSellBox, OrderSuccessPanel successPanel, JPanel orderPanel, CardLayout cardLayout, String company) {
         setLayout(null);
 
         this.company = company;
@@ -27,7 +25,7 @@ public class LimitPanel extends JPanel
         add(amountText);
 
         amountTextField.setFont(new Font("Dialog", Font.PLAIN, 32));
-        amountTextField.setBounds(510, 100,200, 60);
+        amountTextField.setBounds(510, 100, 200, 60);
         add(amountTextField);
 
         priceText.setFont(new Font("Dialog", Font.BOLD, 48));
@@ -35,13 +33,13 @@ public class LimitPanel extends JPanel
         add(priceText);
 
         priceTextField.setFont(new Font("Dialog", Font.PLAIN, 32));
-        priceTextField.setBounds(510, 200,200, 60);
+        priceTextField.setBounds(510, 200, 200, 60);
         add(priceTextField);
 
         JButton confirmButton = new JButton("✔");
         confirmButton.setBounds(720, 370, 90, 60);
-        confirmButton.setBackground(new Color(173,235,179));
-        confirmButton.setBorder(BorderFactory.createLineBorder(new Color(0,187,119), 10, true));
+        confirmButton.setBackground(new Color(173, 235, 179));
+        confirmButton.setBorder(BorderFactory.createLineBorder(new Color(0, 187, 119), 10, true));
         confirmButton.setFont(new Font("Dialog", Font.BOLD, 45));
         add(confirmButton);
 
@@ -49,19 +47,15 @@ public class LimitPanel extends JPanel
         {
             int quantity;
             BigDecimal limitPrice;
-            try
-            {
+            try {
                 quantity = Integer.parseInt(amountTextField.getText().trim());
                 limitPrice = new BigDecimal(priceTextField.getText().trim());
-            }
-            catch (NumberFormatException exception)
-            {
+            } catch (NumberFormatException exception) {
                 JOptionPane.showMessageDialog(this, "Enter a whole share quantity and a valid limit price.");
                 return;
             }
 
-            if (quantity <= 0 || limitPrice.signum() <= 0)
-            {
+            if (quantity <= 0 || limitPrice.signum() <= 0) {
                 JOptionPane.showMessageDialog(this, "Quantity and limit price must be positive.");
                 return;
             }
@@ -70,8 +64,7 @@ public class LimitPanel extends JPanel
             limitOrderController.onLimitOrderClick(company, buyOrSell, quantity, limitPrice);
 
             String detailText = viewModel.getDetailsText();
-            if (!viewModel.getSuccess())
-            {
+            if (!viewModel.getSuccess()) {
                 JOptionPane.showMessageDialog(this, detailText, "Order rejected", JOptionPane.ERROR_MESSAGE);
                 return;
             }
@@ -97,8 +90,7 @@ public class LimitPanel extends JPanel
         add(leaveButton);
     }
 
-    public void clearText()
-    {
+    public void clearText() {
         amountTextField.setText("");
         priceTextField.setText("");
     }

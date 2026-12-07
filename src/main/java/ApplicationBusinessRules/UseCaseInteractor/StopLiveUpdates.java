@@ -11,7 +11,7 @@ Stops the live stream and forgets the active chart. Safe to call twice
 or with nothing loaded
  */
 
-public class StopLiveUpdates implements StopLiveUpdatesInputBoundary{
+public class StopLiveUpdates implements StopLiveUpdatesInputBoundary {
     private final TradeFeed feed;
     private final ChartSessionRepository sessions;
     private final StopLiveUpdatesOutputBoundary presenter;

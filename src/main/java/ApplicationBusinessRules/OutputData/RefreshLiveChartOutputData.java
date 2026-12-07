@@ -21,8 +21,16 @@ public class RefreshLiveChartOutputData {
         this.indicators = List.copyOf(indicators);
     }
 
-    public CandleSeries getCandles() { return candles; }
-    public Quote getQuote() { return quote; }
-    public List<IndicatorSeries> getIndicators() { return indicators; }
+    public CandleSeries getCandles() {
+        return candles;
+    }
+
+    public Quote getQuote() {
+        return quote;
+    }
+
+    public List<IndicatorSeries> getIndicators() {
+        return indicators;
+    }
 
 }

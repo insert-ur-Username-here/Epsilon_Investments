@@ -3,12 +3,10 @@ package FrameworksAndDrivers.View;
 import javax.swing.*;
 import java.awt.*;
 
-public class OrderSuccessPanel extends JPanel
-{
+public class OrderSuccessPanel extends JPanel {
     private final JTextArea detailsText = new JTextArea(6, 30);
 
-    public OrderSuccessPanel(JComboBox<String> orderOptions, JPanel orderPanel, CardLayout cardLayout)
-    {
+    public OrderSuccessPanel(JComboBox<String> orderOptions, JPanel orderPanel, CardLayout cardLayout) {
         setLayout(new BorderLayout(0, 12));
         setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
@@ -37,15 +35,13 @@ public class OrderSuccessPanel extends JPanel
         doneButton.addActionListener(e ->
         {
             String selected = (String) orderOptions.getSelectedItem();
-            if (selected != null)
-            {
+            if (selected != null) {
                 cardLayout.show(orderPanel, selected);
             }
         });
     }
 
-    public void setDetailsText(String text)
-    {
+    public void setDetailsText(String text) {
         detailsText.setText(text);
         detailsText.setCaretPosition(0);
     }

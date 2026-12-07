@@ -1,4 +1,3 @@
-
 package Entities;
 
 import java.math.BigDecimal;
@@ -10,14 +9,14 @@ import java.util.*;
 public class Portfolio {
 
     private final UUID portfolioId;
-    private String portfolioName;
     private final LocalDateTime dateCreated;
-    private BigDecimal cashBalance;
-    private BigDecimal portfolioValue; // latest known value (so updated upon view not constant)
     private final Map<String, Position> positions; // positions in portfolio
     private final List<Order> orders; // orders in portfolio
     private final List<Transaction> transactions; // Transaction history
     private final NavigableMap<LocalDate, PortfolioSnapshot> dailySnapshots; //history
+    private String portfolioName;
+    private BigDecimal cashBalance;
+    private BigDecimal portfolioValue; // latest known value (so updated upon view not constant)
     private List<CashTransaction> cashTransactions = new ArrayList<>();
     private BigDecimal externalCashFlowSinceLastSnapshot = BigDecimal.ZERO;
 
@@ -111,6 +110,17 @@ public class Portfolio {
         Return the name of this portfolio
         */
         return this.portfolioName;
+    }
+
+    // Portfolio management
+    public void setPortfolioName(String portfolioName) {
+        /*
+        Set portfolio name to portfolioName
+        */
+        if (portfolioName == null || portfolioName.isBlank()) {
+            throw new IllegalArgumentException("Portfolio name cannot be empty.");
+        }
+        this.portfolioName = portfolioName;
     }
 
     public LocalDateTime getDateCreated() {
@@ -212,17 +222,6 @@ public class Portfolio {
         Return external cash flow since yesterday/last snapshot
          */
         return this.externalCashFlowSinceLastSnapshot;
-    }
-
-    // Portfolio management
-    public void setPortfolioName(String portfolioName) {
-        /*
-        Set portfolio name to portfolioName
-        */
-        if (portfolioName == null || portfolioName.isBlank()) {
-            throw new IllegalArgumentException("Portfolio name cannot be empty.");
-        }
-        this.portfolioName = portfolioName;
     }
 
     public void updatePortfolioValue(BigDecimal newValue) {

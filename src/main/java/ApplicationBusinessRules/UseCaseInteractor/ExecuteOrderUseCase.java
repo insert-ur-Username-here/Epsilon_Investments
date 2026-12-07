@@ -1,14 +1,11 @@
-
 package ApplicationBusinessRules.UseCaseInteractor;
 
+import ApplicationBusinessRules.DataAccessInterface.PortfolioGetSetDataAccessInterface;
+import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
 import ApplicationBusinessRules.InputBoundary.ExecuteOrderInputBoundary;
 import ApplicationBusinessRules.InputData.ExecuteOrderInputData;
 import ApplicationBusinessRules.OutputBoundary.ExecuteOrderOutputBoundary;
 import ApplicationBusinessRules.OutputData.ExecuteOrderOutputData;
-
-import ApplicationBusinessRules.DataAccessInterface.PortfolioGetSetDataAccessInterface;
-import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
-
 import Entities.Order;
 import Entities.Portfolio;
 

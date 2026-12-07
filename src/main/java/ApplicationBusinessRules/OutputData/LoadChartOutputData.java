@@ -1,10 +1,6 @@
 package ApplicationBusinessRules.OutputData;
 
-import Entities.CandleSeries;
-import Entities.IndicatorSeries;
-import Entities.Quote;
-import Entities.TimeFrame;
-import Entities.Position;
+import Entities.*;
 
 import java.util.List;
 
@@ -30,9 +26,23 @@ public class LoadChartOutputData {
         this.positions = List.copyOf(positions);
     }
 
-    public TimeFrame getTimeFrame() { return timeFrame; }
-    public CandleSeries getCandles() { return candles; }
-    public Quote getQuote() { return quote; }
-    public List<IndicatorSeries> getIndicators() { return indicators; }
-    public List<Position> getPositions() { return positions; }
+    public TimeFrame getTimeFrame() {
+        return timeFrame;
+    }
+
+    public CandleSeries getCandles() {
+        return candles;
+    }
+
+    public Quote getQuote() {
+        return quote;
+    }
+
+    public List<IndicatorSeries> getIndicators() {
+        return indicators;
+    }
+
+    public List<Position> getPositions() {
+        return positions;
+    }
 }

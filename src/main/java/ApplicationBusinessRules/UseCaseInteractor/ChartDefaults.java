@@ -7,12 +7,15 @@ Settings shared by LoadChart and ChangeTimeFrame, defined once so they can't dri
  */
 public final class ChartDefaults {
 
-    /** Cap on finished candles kept in a session; also the most candles a user can request. */
+    /**
+     * Cap on finished candles kept in a session; also the most candles a user can request.
+     */
     public static final int MAX_CANDLES = 1000;
 
     private static final long DAY = 86_400L;
 
-    private ChartDefaults() {}
+    private ChartDefaults() {
+    }
 
     /**
      * Start of the time range to request so that, after nights, weekends and holidays,

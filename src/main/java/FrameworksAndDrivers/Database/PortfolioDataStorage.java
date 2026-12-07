@@ -2,13 +2,17 @@ package FrameworksAndDrivers.Database;
 
 import ApplicationBusinessRules.PortfolioDataAccessInterface;
 import Entities.Portfolio;
-import com.google.gson.*;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.TypeAdapter;
 import com.google.gson.reflect.TypeToken;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -26,6 +30,21 @@ public class PortfolioDataStorage implements PortfolioDataAccessInterface {
 
     public PortfolioDataStorage(Path file) {
         this.file = Objects.requireNonNull(file);
+    }
+
+    // Stores java.time values as ISO text, e.g. "2026-12-04"
+    private static <T> Object asText(Function<String, T> parser) {
+        return new TypeAdapter<T>() {
+            @Override
+            public void write(com.google.gson.stream.JsonWriter out, T value) throws IOException {
+                out.value(value.toString());
+            }
+
+            @Override
+            public T read(com.google.gson.stream.JsonReader in) throws IOException {
+                return parser.apply(in.nextString());
+            }
+        }.nullSafe();
     }
 
     @Override
@@ -93,20 +112,5 @@ public class PortfolioDataStorage implements PortfolioDataAccessInterface {
         } catch (IOException e) {
             throw new UncheckedIOException("Could not write " + file, e);
         }
-    }
-
-    // Stores java.time values as ISO text, e.g. "2026-12-04"
-    private static <T> Object asText(Function<String, T> parser) {
-        return new TypeAdapter<T>() {
-            @Override
-            public void write(com.google.gson.stream.JsonWriter out, T value) throws IOException {
-                out.value(value.toString());
-            }
-
-            @Override
-            public T read(com.google.gson.stream.JsonReader in) throws IOException {
-                return parser.apply(in.nextString());
-            }
-        }.nullSafe();
     }
 }

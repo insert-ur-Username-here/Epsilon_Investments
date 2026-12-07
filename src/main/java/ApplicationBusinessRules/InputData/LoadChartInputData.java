@@ -18,8 +18,19 @@ public class LoadChartInputData {
         this.indicators = indicators == null ? List.of() : List.copyOf(indicators);
     }
 
-    public String getSymbol() { return symbol; }
-    public TimeFrame getTimeFrame() { return timeFrame; }
-    public int getCandleCount() { return candleCount; }
-    public List<IndicatorSpec> getIndicators() { return indicators; }
+    public String getSymbol() {
+        return symbol;
+    }
+
+    public TimeFrame getTimeFrame() {
+        return timeFrame;
+    }
+
+    public int getCandleCount() {
+        return candleCount;
+    }
+
+    public List<IndicatorSpec> getIndicators() {
+        return indicators;
+    }
 }

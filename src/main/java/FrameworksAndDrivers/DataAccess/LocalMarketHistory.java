@@ -1,4 +1,3 @@
-
 package FrameworksAndDrivers.DataAccess;
 
 import Entities.Quote;
@@ -12,6 +11,14 @@ public class LocalMarketHistory {
 
     private final Map<String, TreeMap<Long, Double>> history =
             new java.util.HashMap<>();
+
+    private static String normalize(String symbol) {
+        if (symbol == null || symbol.isBlank()) {
+            throw new IllegalArgumentException("Symbol is required.");
+        }
+
+        return symbol.trim().toUpperCase();
+    }
 
     public synchronized void record(Quote quote) {
         if (quote == null) {
@@ -72,14 +79,6 @@ public class LocalMarketHistory {
 
     public synchronized List<String> getTrackedSymbols() {
         return new ArrayList<>(history.keySet());
-    }
-
-    private static String normalize(String symbol) {
-        if (symbol == null || symbol.isBlank()) {
-            throw new IllegalArgumentException("Symbol is required.");
-        }
-
-        return symbol.trim().toUpperCase();
     }
 
     public static final class PriceObservation {

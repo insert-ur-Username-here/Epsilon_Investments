@@ -90,7 +90,7 @@ public class CheckPortfolioStatsByTimeInteractor implements CheckPortfolioStatsB
 
                 percentReturn = startValue.signum() > 0
                         ? profitLoss.divide(startValue, MathContext.DECIMAL128)
-                          .multiply(HUNDRED)
+                        .multiply(HUNDRED)
                         : BigDecimal.ZERO;
             }
 
@@ -114,6 +114,7 @@ public class CheckPortfolioStatsByTimeInteractor implements CheckPortfolioStatsB
             outputBoundary.prepareFailView(e.getMessage());
         }
     }
+
     private List<HistoryEntry> buildHistory(Portfolio portfolio) {
         List<HistoryEntry> entries = new ArrayList<>();
 

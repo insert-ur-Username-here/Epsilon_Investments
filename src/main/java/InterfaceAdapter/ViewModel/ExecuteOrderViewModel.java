@@ -1,16 +1,13 @@
 package InterfaceAdapter.ViewModel;
 
-public class ExecuteOrderViewModel
-{
+public class ExecuteOrderViewModel {
     private String detailsText = "";
 
-    public String getDetailsText()
-    {
+    public String getDetailsText() {
         return detailsText;
     }
 
-    public void setDetailsText(String detailsText)
-    {
+    public void setDetailsText(String detailsText) {
         this.detailsText = detailsText;
     }
 }

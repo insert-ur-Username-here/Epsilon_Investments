@@ -1,12 +1,12 @@
 package ApplicationBusinessRules.UseCaseInteractor;
 
+import ApplicationBusinessRules.DataAccessInterface.PortfolioGetSetDataAccessInterface;
 import ApplicationBusinessRules.InputBoundary.LimitOrderInputBoundary;
 import ApplicationBusinessRules.InputData.LimitOrderInputData;
 import ApplicationBusinessRules.OutputBoundary.LimitOrderOutputBoundary;
 import ApplicationBusinessRules.OutputData.LimitOrderOutputData;
 import Entities.LimitOrder;
 import Entities.Portfolio;
-import ApplicationBusinessRules.DataAccessInterface.PortfolioGetSetDataAccessInterface;
 
 import java.math.BigDecimal;
 
@@ -39,8 +39,7 @@ public class LimitOrderUseCase implements LimitOrderInputBoundary {
 
         if (buyOrSell.equals("BUY")) {
             LimitOrder limitOrder = new LimitOrder(company, buyOrSell, quantity, limitPrice);
-            if (!newPortfolio.tryPlaceBuyOrder(limitOrder))
-            {
+            if (!newPortfolio.tryPlaceBuyOrder(limitOrder)) {
                 presenter.failView(new LimitOrderOutputData(false));
                 return;
             }

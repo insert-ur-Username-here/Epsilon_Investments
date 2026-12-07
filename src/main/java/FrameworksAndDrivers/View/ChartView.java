@@ -2,20 +2,20 @@ package FrameworksAndDrivers.View;
 
 import ApplicationBusinessRules.InputData.IndicatorSpec;
 import Entities.TimeFrame;
-import InterfaceAdapter.Controller.ChartController;
-import InterfaceAdapter.ViewModel.CandleRow;
-import InterfaceAdapter.ViewModel.ChartState;
-import InterfaceAdapter.ViewModel.ChartViewModel;
-import InterfaceAdapter.ViewModel.IndicatorLine;
-import InterfaceAdapter.ViewModel.PositionMarker;
 import FrameworksAndDrivers.View.Components.AppScreen;
-import FrameworksAndDrivers.View.Components.SidebarPanel;
+import InterfaceAdapter.Controller.ChartController;
+import InterfaceAdapter.ViewModel.*;
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
+import org.jfree.chart.axis.DateAxis;
+import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.plot.CombinedDomainXYPlot;
 import org.jfree.chart.plot.ValueMarker;
 import org.jfree.chart.plot.XYPlot;
 import org.jfree.chart.renderer.xy.CandlestickRenderer;
+import org.jfree.chart.renderer.xy.StandardXYBarPainter;
+import org.jfree.chart.renderer.xy.XYBarRenderer;
 import org.jfree.chart.renderer.xy.XYLineAndShapeRenderer;
 import org.jfree.chart.ui.RectangleAnchor;
 import org.jfree.chart.ui.TextAnchor;
@@ -23,26 +23,11 @@ import org.jfree.data.time.Second;
 import org.jfree.data.time.TimeSeries;
 import org.jfree.data.time.TimeSeriesCollection;
 import org.jfree.data.xy.DefaultHighLowDataset;
-import org.jfree.chart.axis.DateAxis;
-import org.jfree.chart.axis.NumberAxis;
-import org.jfree.chart.plot.CombinedDomainXYPlot;
-import org.jfree.chart.renderer.xy.StandardXYBarPainter;
-import org.jfree.chart.renderer.xy.XYBarRenderer;
 import org.jfree.data.xy.XYBarDataset;
-import java.util.ArrayList;
 
 import javax.swing.*;
-import java.awt.BasicStroke;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.LayoutManager;
-import java.awt.Rectangle;
+import java.awt.*;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -97,17 +82,14 @@ public class ChartView extends JPanel {
     private final JTextArea summaryArea = new JTextArea(5, 40);
     private final JButton transactionsButton = new JButton("Transactions");
     private final JButton newsButton = new JButton("News");
-
-    private String currentSymbol; // null until open() is called
-    private ChartState lastState = new ChartState();
-    private boolean suppressEvents; // true while the program (not the user) changes controls
-
     private final Timer autoRefresh = new Timer(30_000, e -> {
         if (isShowing() && refreshButton.isEnabled()) load(true);
     });
-
     private final boolean windowed;
     private final JButton popOutButton = new JButton("Open in new window");
+    private String currentSymbol; // null until open() is called
+    private ChartState lastState = new ChartState();
+    private boolean suppressEvents; // true while the program (not the user) changes controls
     private PopOutAction popOutAction;
     private String currentName;
 
@@ -153,7 +135,9 @@ public class ChartView extends JPanel {
             render();
         }));
 
-        timeFrameBox.addActionListener(e -> { if (!suppressEvents) load(); });
+        timeFrameBox.addActionListener(e -> {
+            if (!suppressEvents) load();
+        });
         refreshButton.addActionListener(e -> load());
         chartTypeBox.addActionListener(e -> render()); // view-only: redraw the data we already have
         smaBox.addActionListener(e -> render()); // view-only: show or hide the line
@@ -167,7 +151,61 @@ public class ChartView extends JPanel {
         popOutButton.addActionListener(e -> popOut());
     }
 
-    /** Show a stock's chart. companyName may be null. */
+    private static String orDash(String text) {
+        return text == null || text.isEmpty() ? "--" : text;
+    }
+
+    // Helpers
+    public static Page toPage(AppScreen screen) {
+        switch (screen) {
+            case PORTFOLIO:
+                return Page.PORTFOLIO;
+            case STOCKS:
+                return Page.STOCKS;
+            case NEWS:
+                return Page.NEWS;
+            case SEARCH:
+                return Page.SEARCH;
+            case MANAGE:
+                return Page.MANAGE;
+            default:
+                return null;
+        }
+    }
+
+    private static double smallestGapMillis(List<CandleRow> rows) {
+        long smallest = Long.MAX_VALUE;
+        for (int i = 1; i < rows.size(); i++) {
+            long gap = rows.get(i).getTimestamp() - rows.get(i - 1).getTimestamp();
+            if (gap > 0 && gap < smallest) {
+                smallest = gap;
+            }
+        }
+        return smallest == Long.MAX_VALUE ? 60_000.0 : smallest * 1000.0; // timestamps are seconds
+    }
+
+    public static ChartView windowed(ChartController controller, ChartViewModel viewModel) {
+        return new ChartView(controller, viewModel, (page, symbol) -> {
+        }, true);
+    }
+
+    // ---------- layout ----------
+
+    private static TimeSeries toTimeSeries(IndicatorLine line, List<CandleRow> rows) {
+        TimeSeries series = new TimeSeries(line.getLabel());
+        int n = Math.min(rows.size(), line.getValues().size());
+        for (int i = 0; i < n; i++) {
+            double v = line.getValues().get(i);
+            if (!Double.isNaN(v)) {   // NaN = warm-up: leave a gap
+                series.addOrUpdate(new Second(new Date(rows.get(i).getTimestamp() * 1000L)), v);
+            }
+        }
+        return series;
+    }
+
+    /**
+     * Show a stock's chart. companyName may be null.
+     */
     public void open(String symbol, String companyName) {
         open(symbol, companyName, TimeFrame.ONE_DAY);
     }
@@ -199,12 +237,12 @@ public class ChartView extends JPanel {
         open(symbol, null);
     }
 
-    /** The company summary is left blank for now, will add later? depends */
+    /**
+     * The company summary is left blank for now, will add later? depends
+     */
     public void setCompanySummary(String text) {
         summaryArea.setText(text == null ? "" : text);
     }
-
-    // ---------- layout ----------
 
     private JPanel buildContent() {
         JPanel content = new ScrollablePanel(new BorderLayout(0, 10));
@@ -288,6 +326,8 @@ public class ChartView extends JPanel {
         return section;
     }
 
+    // ---------- actions ----------
+
     private JPanel buildBottomBar() {
         JPanel bar = new JPanel(new GridLayout(1, 2));
         bar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Color.GRAY));
@@ -309,44 +349,25 @@ public class ChartView extends JPanel {
         }
     }
 
-    /** Forget the chart, stop the autorefreshes. Called when a pop-out window is closed. */
+    /**
+     * Forget the chart, stop the autorefreshes. Called when a pop-out window is closed.
+     */
     public void close() {
         autoRefresh.stop();
         controller.exit();
     }
 
-    /* A panel that is as wide as the scroll pane (so there is never a horizontal scrollbar),
-       and stretches to the window's height when there is spare room, scrolling only when there isn't. */
-    private static class ScrollablePanel extends JPanel implements Scrollable {
-        ScrollablePanel(LayoutManager layout) {
-            super(layout);
-        }
+    // ---------- drawing ----------
 
-        @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
-
-        @Override public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return 16;
-        }
-
-        @Override public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return orientation == SwingConstants.VERTICAL ? visibleRect.height : visibleRect.width;
-        }
-
-        @Override public boolean getScrollableTracksViewportWidth() { return true; }
-
-        @Override public boolean getScrollableTracksViewportHeight() {
-            return getParent() instanceof JViewport && getParent().getHeight() > getPreferredSize().height;
-        }
-    }
-
-    // ---------- actions ----------
-
-    /** Hand over to the navigator. The chart stays open: News opens its own window. */
+    /**
+     * Hand over to the navigator. The chart stays open: News opens its own window.
+     */
     private void leave(Page page, String symbol) {
         if (page != null) {
             navigator.navigateTo(page, symbol);
         }
     }
+
     private void load() {
         load(false);
     }
@@ -419,12 +440,6 @@ public class ChartView extends JPanel {
         setCursor(busy ? Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR) : Cursor.getDefaultCursor());
     }
 
-    // ---------- drawing ----------
-
-    private static String orDash(String text) {
-        return text == null || text.isEmpty() ? "--" : text;
-    }
-
     private void render() {
         ChartState s = lastState;
 
@@ -462,8 +477,7 @@ public class ChartView extends JPanel {
             if (!line.isOverlay()) continue;
             String label = line.getLabel();
             boolean show = label.startsWith("SMA") ? smaBox.isSelected()
-                    : label.startsWith("EMA") ? emaBox.isSelected()
-                    : true;
+                    : !label.startsWith("EMA") || emaBox.isSelected();
             if (!show) continue;
             TimeSeries ts = toTimeSeries(line, rows);
             if (ts.getItemCount() > 0) overlay.addSeries(ts);
@@ -533,36 +547,6 @@ public class ChartView extends JPanel {
         return new TimeSeriesCollection(closes);
     }
 
-    // Helpers
-    public static Page toPage(AppScreen screen) {
-        switch (screen) {
-            case PORTFOLIO: return Page.PORTFOLIO;
-            case STOCKS:    return Page.STOCKS;
-            case NEWS:      return Page.NEWS;
-            case SEARCH:    return Page.SEARCH;
-            case MANAGE:    return Page.MANAGE;
-            default:        return null;
-        }
-    }
-
-    private static double smallestGapMillis(List<CandleRow> rows) {
-        long smallest = Long.MAX_VALUE;
-        for (int i = 1; i < rows.size(); i++) {
-            long gap = rows.get(i).getTimestamp() - rows.get(i - 1).getTimestamp();
-            if (gap > 0 && gap < smallest) {
-                smallest = gap;
-            }
-        }
-        return smallest == Long.MAX_VALUE ? 60_000.0 : smallest * 1000.0; // timestamps are seconds
-    }
-
-    public interface PopOutAction {
-        void open(String symbol, String companyName, TimeFrame timeFrame);
-    }
-
-    public static ChartView windowed(ChartController controller, ChartViewModel viewModel) {
-        return new ChartView(controller, viewModel, (page, symbol) -> { }, true);
-    }
     private JFreeChart withIndicatorPanels(JFreeChart priceChart, ChartState s) {
         List<XYPlot> panels = new ArrayList<>();
         if (rsiBox.isSelected()) {
@@ -578,7 +562,7 @@ public class ChartView extends JPanel {
         }
 
         XYPlot pricePlot = priceChart.getXYPlot();
-        CombinedDomainXYPlot combined = new CombinedDomainXYPlot((DateAxis) pricePlot.getDomainAxis());
+        CombinedDomainXYPlot combined = new CombinedDomainXYPlot(pricePlot.getDomainAxis());
         combined.add(pricePlot, 3);
         for (XYPlot panel : panels) {
             combined.add(panel, 1);
@@ -642,15 +626,40 @@ public class ChartView extends JPanel {
         return plot;
     }
 
-    private static TimeSeries toTimeSeries(IndicatorLine line, List<CandleRow> rows) {
-        TimeSeries series = new TimeSeries(line.getLabel());
-        int n = Math.min(rows.size(), line.getValues().size());
-        for (int i = 0; i < n; i++) {
-            double v = line.getValues().get(i);
-            if (!Double.isNaN(v)) {   // NaN = warm-up: leave a gap
-                series.addOrUpdate(new Second(new Date(rows.get(i).getTimestamp() * 1000L)), v);
-            }
+    public interface PopOutAction {
+        void open(String symbol, String companyName, TimeFrame timeFrame);
+    }
+
+    /* A panel that is as wide as the scroll pane (so there is never a horizontal scrollbar),
+       and stretches to the window's height when there is spare room, scrolling only when there isn't. */
+    private static class ScrollablePanel extends JPanel implements Scrollable {
+        ScrollablePanel(LayoutManager layout) {
+            super(layout);
         }
-        return series;
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
+            return 16;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
+            return orientation == SwingConstants.VERTICAL ? visibleRect.height : visibleRect.width;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return getParent() instanceof JViewport && getParent().getHeight() > getPreferredSize().height;
+        }
     }
 }

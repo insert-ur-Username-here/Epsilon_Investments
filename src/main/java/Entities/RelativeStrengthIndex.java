@@ -19,6 +19,13 @@ public final class RelativeStrengthIndex implements Indicator {
         this.period = period;
     }
 
+    private static double toRsi(double avgGain, double avgLoss) {
+        if (avgLoss == 0) {
+            return avgGain == 0 ? 50.0 : 100.0; // flat market: neutral
+        }
+        return 100.0 - 100.0 / (1.0 + avgGain / avgLoss);
+    }
+
     @Override
     public String name() {
         return "RSI(" + period + ")";
@@ -49,12 +56,5 @@ public final class RelativeStrengthIndex implements Indicator {
             }
         }
         return IndicatorSeries.singleLine(name(), candles.timestamps(), out);
-    }
-
-    private static double toRsi(double avgGain, double avgLoss) {
-        if (avgLoss == 0) {
-            return avgGain == 0 ? 50.0 : 100.0; // flat market: neutral
-        }
-        return 100.0 - 100.0 / (1.0 + avgGain / avgLoss);
     }
 }

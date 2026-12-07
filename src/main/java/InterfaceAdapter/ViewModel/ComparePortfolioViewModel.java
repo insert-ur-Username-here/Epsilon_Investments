@@ -1,18 +1,18 @@
 package InterfaceAdapter.ViewModel;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class ComparePortfolioViewModel {
 
+    private final List<ComparisonRowViewModel> results = new ArrayList<>();
     private String metric;
     private LocalDate startDate;
     private LocalDate endDate;
-
     private boolean success;
     private String message;
-
-    private final List<ComparisonRowViewModel> results = new ArrayList<>();
 
     // Getters and setters
     public String getMetric() {
