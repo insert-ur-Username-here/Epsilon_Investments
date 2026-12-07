@@ -6,16 +6,16 @@ import ApplicationBusinessRules.OutputBoundary.LimitOrderOutputBoundary;
 import ApplicationBusinessRules.OutputData.LimitOrderOutputData;
 import Entities.LimitOrder;
 import Entities.Portfolio;
-import ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface;
+import ApplicationBusinessRules.DataAccessInterface.PortfolioGetSetDataAccessInterface;
 
 import java.math.BigDecimal;
 
 public class LimitOrderUseCase implements LimitOrderInputBoundary {
 
     private final LimitOrderOutputBoundary presenter;
-    private final PortfolioDataAccessInterface portfolioDataAccessInterface;
+    private final PortfolioGetSetDataAccessInterface portfolioDataAccessInterface;
 
-    public LimitOrderUseCase(LimitOrderOutputBoundary presenter, PortfolioDataAccessInterface portfolioDataAccessInterface) {
+    public LimitOrderUseCase(LimitOrderOutputBoundary presenter, PortfolioGetSetDataAccessInterface portfolioDataAccessInterface) {
         this.presenter = presenter;
         this.portfolioDataAccessInterface = portfolioDataAccessInterface;
     }

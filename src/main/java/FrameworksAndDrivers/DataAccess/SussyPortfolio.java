@@ -1,11 +1,11 @@
 package FrameworksAndDrivers.DataAccess;
 
 import Entities.Portfolio;
-import ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface;
+import ApplicationBusinessRules.DataAccessInterface.PortfolioGetSetDataAccessInterface;
 
 import java.math.BigDecimal;
 
-public class SussyPortfolio implements PortfolioDataAccessInterface {
+public class SussyPortfolio implements PortfolioGetSetDataAccessInterface {
 
     private Portfolio sussyPortfolio = new Portfolio("sussy portfolio", BigDecimal.valueOf(9999));
 
