@@ -29,6 +29,9 @@ import ApplicationBusinessRules.DataAccessInterface.PositionGateway;
 import FrameworksAndDrivers.DataAccess.FakeMarketDataGateway;
 import FrameworksAndDrivers.DataAccess.PortfolioPositionGateway;
 
+import ApplicationBusinessRules.UseCaseInteractor.MarketOrderUseCase;
+import ApplicationBusinessRules.UseCaseInteractor.LimitOrderUseCase;
+
 import javax.swing.*;
 
 import java.awt.*;
@@ -306,7 +309,36 @@ public class EpsilonInvestments {
             if (page == Page.NEWS) {
                 // the searcher opens its own window, like the chart does
                 new SearcherNavigator().navigateTo(Page.NEWS, symbol == null ? "" : symbol);
-            } else {
+            }
+            else if (page == Page.TRANSACTIONS)
+            {
+                OrderViewModel orderViewModel = new OrderViewModel();
+
+                MarketOrderPresenter marketOrderPresenter = new MarketOrderPresenter(orderViewModel);
+                LimitOrderPresenter limitOrderPresenter = new LimitOrderPresenter(orderViewModel);
+
+                MarketOrderUseCase marketOrderUseCase = new MarketOrderUseCase(marketOrderPresenter, activePortfolioAccess, stockDataAccess);
+                LimitOrderUseCase limitOrderUseCase = new LimitOrderUseCase(limitOrderPresenter, activePortfolioAccess);
+
+                MarketOrderController marketController = new MarketOrderController(marketOrderUseCase);
+                LimitOrderController limitController = new LimitOrderController(limitOrderUseCase);
+
+                OrderView orderView = new OrderView(marketController, limitController, orderViewModel, symbol, activePortfolioAccess.getPortfolio().getCashBalance());
+
+                JFrame orderFrame = new JFrame("Placing an Order for " + symbol + "!");
+                orderFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+                orderFrame.setResizable(false);
+
+                JPanel content = new JPanel(null);
+                content.setPreferredSize(new Dimension(1200, 800));
+                orderFrame.setContentPane(content);
+                orderFrame.pack();
+
+                orderView.draw(orderFrame);
+                orderFrame.setLocationRelativeTo(myFrame);
+                orderFrame.setVisible(true);
+            }
+            else {
                 JOptionPane.showMessageDialog(myFrame, page + " isn't available yet.");
             }
         });
