@@ -99,7 +99,13 @@ public class EpsilonInvestments {
         ApplicationBusinessRules.PortfolioDataAccessInterface portfolioStorage =
                 new PortfolioDataStorage(Path.of("data", "portfolios.json"));
 
-        MarketDataGateway marketData = createMarketData();
+        MarketDataGateway quoteProvider = createQuoteProvider();
+        LocalMarketHistory history = new LocalMarketHistory();
+        MarketDataCollector collector = quoteProvider instanceof FakeMarketDataGateway
+                ? null : new MarketDataCollector(quoteProvider, history, 30);
+        MarketDataGateway marketData = collector == null ? quoteProvider
+                : new CachingMarketDataGateway(
+                        new LocalMarketDataGateway(quoteProvider, history, collector), 15_000);
         StockDataAccessInterface fillPrices = stockDataAccess == null
                 ? new StockData(marketData) : stockDataAccess;
 
@@ -440,10 +446,15 @@ public class EpsilonInvestments {
                 activePortfolioId.set(null);
                 if (portfolioId != null) {
                     Portfolio active = activePortfolioAccess.getPortfolio();
+
                     if (active != null &&
                             portfolioId.equals(active.getPortfolioId())) {
                         portfolioStorage.save(active);
                     }
+                }
+
+                if (collector != null) {
+                    collector.close();
                 }
             }
         });
@@ -470,7 +481,11 @@ public class EpsilonInvestments {
             startView.draw(myFrame);
         });
 
-        menuView.setPortfolioListener(e -> showPortfolio.run());
+        menuView.setPortfolioListener(e -> {
+            refreshAccount(accountView, portfolioStorage, currentPortfolio.get());
+            accountView.draw(myFrame);
+            statsView.draw(myFrame);
+        });
 
         menuView.setStocksListener(e -> {
             if (!stocksWindow.isVisible()) {
@@ -621,13 +636,14 @@ public class EpsilonInvestments {
     }
 
     // helper
-    private static MarketDataGateway createMarketData() {
+    private static MarketDataGateway createQuoteProvider() {
         String key = System.getenv("FINNHUB_API_KEY");
+
         if (key == null || key.isBlank()) {
             System.out.println("FINNHUB_API_KEY is not set: using fake market data.");
             return new FakeMarketDataGateway();
         }
-        // quotes are remembered for 15 seconds, so the chart and the exposure view share one price
-        return new CachingMarketDataGateway(new FinnhubMarketData(key), 15_000);
+
+        return new FinnhubMarketData(key);
     }
 }

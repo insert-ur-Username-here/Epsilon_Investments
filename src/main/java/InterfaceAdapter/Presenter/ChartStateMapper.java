@@ -38,9 +38,10 @@ public final class ChartStateMapper {
         List<IndicatorLine> lines = new ArrayList<>();
         for (IndicatorSeries series : indicators) {
             boolean single = series.getLineNames().size() == 1;
+            String panel = panelFor(series.getName());
             for (String lineName : series.getLineNames()) {
                 String label = single ? series.getName() : series.getName() + " " + lineName;
-                lines.add(new IndicatorLine(label, series.getLine(lineName)));
+                lines.add(new IndicatorLine(label, series.getLine(lineName), panel));
             }
         }
         state.setIndicatorLines(lines);
@@ -56,5 +57,12 @@ public final class ChartStateMapper {
 
         state.setErrorMessage("");
         return state;
+    }
+
+    /** Oscillators can't share the price axis, so each gets its own panel. */
+    private static String panelFor(String indicatorName) {
+        if (indicatorName.startsWith("RSI")) return IndicatorLine.RSI_PANEL;
+        if (indicatorName.startsWith("MACD")) return IndicatorLine.MACD_PANEL;
+        return IndicatorLine.PRICE_PANEL;
     }
 }

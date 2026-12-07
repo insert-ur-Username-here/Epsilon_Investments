@@ -31,11 +31,9 @@ running portfolios (should they choose to have multiple), and allow them to see 
 
 ### User Story 2: Charts and Data (Jerry)
 The user wants to search for securities and see individual statistics (current and historical pricing, candlestick pricing 
-charts, relative strength index, moving averages, moving average convergence divergence, momentum, trend, volatility, 
-volume, commodity channel index, moving average oscillator, mass index, price comparison, stochastic oscillator, bollinger 
-bands, previous highs/lows, pivot points, on balance volume, accumulation/distribution indicator, average directional index, 
-aroon indicator)about each stock market security, in a data visualization format (charts, line graphs) depending on if it's 
-possible for that statistic to be visualized in a chart, and allowing them to compare various securities side-by-side. 
+charts, relative strength index, moving averages) about each stock market security, in a data visualization format 
+(charts, line graphs) depending on if it's possible for that statistic to be visualized in a chart, and allowing them to 
+compare various securities side-by-side. 
 
 ### User Story 3: News Access
 The user wants to look at current world events and news, and access the internet for research purposes too, such as when 
@@ -43,8 +41,8 @@ looking for information on the particular company/security or for general world 
 
 ### User Story 4: Transactions
 The user wants to make mock transactions on securities, involving different order types (market order, limit order, 
-stop-loss order, stop-limit orders, fill-or-kill, trailing stop) and different position types (long, short, options; call and 
-put), alongside various position presets (ex. a long and a call option simultaneously) to their liking. 
+) and different position types (long, short), alongside various position presets (ex. a long and a call option 
+simultaneously) to their liking. 
 
 ---
 
@@ -93,7 +91,7 @@ Find finance-related articles
 Mock transactions with market orders
 
 ### Use Case 15
-Mock transactions with specialized orders (limit orders, limit order, stop-loss order, stop-limit orders, fill-or-kill, trailing stop)
+Mock transactions with specialized orders (market orders, limit order)
 
 ### Use Case 16
 Mock transactions with long/short positions
@@ -109,9 +107,6 @@ Mock transactions with various amounts of one security
 
 ## Use Case 20
 Different timeframes over which one can see historical and real time pricing/quotes
-
-## Use Case 21 
-
 
 ---
 
@@ -161,10 +156,11 @@ Methods: Getter for attributes, buying, selling, setting stop losses
 
 ## API Usage
 
-Used for accessing historical data about various securities and searching about stocks/company/security news 
+Finnhub API:
 
 https://finnhub.io/docs/api/introduction
 
+Used for searching about stocks/company/security news, and for accessing historical data
 
 ---
 
@@ -177,17 +173,14 @@ UML for News Access (User Story 3)
 
 
 
-
 ### Sequence Diagrams
 
----
+
 
 ## How to Run
 
 Run file Main.java
 
----
-
 ## Notes
-
-[Any additional project information.]
+Due to the limitations of free APIs, the functionality may be a little jank (ie. no intraday results), however data will
+be accurate and up-to-date to the best of our ability
