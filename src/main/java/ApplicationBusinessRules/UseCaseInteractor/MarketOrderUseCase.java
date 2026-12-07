@@ -33,7 +33,10 @@ public class MarketOrderUseCase implements MarketOrderInputBoundary {
         int quantity = inputData.getQuantity();
 
         Portfolio myPortfolio = portfolioDataAccessInterface.getPortfolio();
-        BigDecimal price = stockDataAccessInterface.getStockPrice(company);
+        BigDecimal price = inputData.getPrice();
+        if (price == null) {
+            price = stockDataAccessInterface.getStockPrice(company);
+        }
 
         // Updated Portfolio
         Portfolio newPortfolio = myPortfolio.copy();

@@ -1,10 +1,14 @@
 package FrameworksAndDrivers.View;
 
+import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
 import InterfaceAdapter.Controller.MarketOrderController;
 import InterfaceAdapter.ViewModel.OrderViewModel;
 
 import javax.swing.*;
 import java.awt.*;
+import java.math.BigDecimal;
+import java.util.concurrent.ExecutionException;
+import java.util.function.BooleanSupplier;
 
 public class MarketPanel extends JPanel
 {
@@ -12,7 +16,10 @@ public class MarketPanel extends JPanel
     private final JTextField amountTextField = new JTextField(8);
     private final String company;
 
-    public MarketPanel(MarketOrderController marketOrderController, OrderViewModel viewModel, JComboBox<String> buyOrSellBox, OrderSuccessPanel successPanel, JPanel orderPanel, CardLayout cardLayout, String company)
+    public MarketPanel(MarketOrderController marketOrderController, OrderViewModel viewModel,
+                       JComboBox<String> buyOrSellBox, OrderSuccessPanel successPanel, JPanel orderPanel,
+                       CardLayout cardLayout, String company, StockDataAccessInterface stockData,
+                       BooleanSupplier isPortfolioActive)
     {
         setLayout(null);
 
@@ -52,17 +59,43 @@ public class MarketPanel extends JPanel
             }
 
             String buyOrSell = (String) buyOrSellBox.getSelectedItem();
-            marketOrderController.onMarketOrderClick(company, buyOrSell, quantity);
+            confirmButton.setEnabled(false);
+            new SwingWorker<BigDecimal, Void>() {
+                @Override
+                protected BigDecimal doInBackground() {
+                    return stockData.getStockPrice(company);
+                }
 
-            String detailText = viewModel.getDetailsText();
-            if (!viewModel.getSuccess())
-            {
-                JOptionPane.showMessageDialog(this, detailText, "Order rejected", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-
-            successPanel.setDetailsText(detailText);
-            cardLayout.show(orderPanel, "Success");
+                @Override
+                protected void done() {
+                    confirmButton.setEnabled(true);
+                    if (!isDisplayable()) {
+                        return;
+                    }
+                    if (!isPortfolioActive.getAsBoolean()) {
+                        showOrderError("The active portfolio changed. Open a new order window.");
+                        return;
+                    }
+                    try {
+                        BigDecimal price = get();
+                        if (price == null || price.signum() <= 0) {
+                            showOrderError("No quote is available for " + company + ".");
+                            return;
+                        }
+                        marketOrderController.onMarketOrderClick(company, buyOrSell, quantity, price);
+                        if (viewModel.getSuccess()) {
+                            successPanel.setDetailsText(viewModel.getDetailsText());
+                            cardLayout.show(orderPanel, "Success");
+                        } else {
+                            showOrderError(viewModel.getDetailsText());
+                        }
+                    } catch (ExecutionException exception) {
+                        showOrderError(exception.getCause().getMessage());
+                    } catch (InterruptedException exception) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+            }.execute();
         });
 
         JButton leaveButton = new JButton("✖");
@@ -86,5 +119,9 @@ public class MarketPanel extends JPanel
     public void clearText()
     {
         amountTextField.setText("");
+    }
+
+    private void showOrderError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Order rejected", JOptionPane.ERROR_MESSAGE);
     }
 }

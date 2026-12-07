@@ -42,6 +42,10 @@ public class ExecuteOrderUseCase implements ExecuteOrderInputBoundary {
 
     @Override
     public void execute(ExecuteOrderInputData inputData) {
+        executeWithPrices(stockDataAccessInterface);
+    }
+
+    public void executeWithPrices(StockDataAccessInterface prices) {
 
         Portfolio activePortfolio =
                 portfolioDataAccessInterface.getPortfolio();
@@ -61,7 +65,7 @@ public class ExecuteOrderUseCase implements ExecuteOrderInputBoundary {
             }
 
             BigDecimal marketPrice =
-                    stockDataAccessInterface.getStockPrice(order.getCompany());
+                    prices.getStockPrice(order.getCompany());
 
             portfolio.tryFillOrder(order, marketPrice).ifPresent(transaction -> {
 
