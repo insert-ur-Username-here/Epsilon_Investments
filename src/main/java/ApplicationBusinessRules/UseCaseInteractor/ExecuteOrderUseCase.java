@@ -6,7 +6,7 @@ import ApplicationBusinessRules.InputData.ExecuteOrderInputData;
 import ApplicationBusinessRules.OutputBoundary.ExecuteOrderOutputBoundary;
 import ApplicationBusinessRules.OutputData.ExecuteOrderOutputData;
 
-import ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface;
+import ApplicationBusinessRules.DataAccessInterface.PortfolioGetSetDataAccessInterface;
 import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
 
 import Entities.Order;
@@ -21,7 +21,7 @@ public class ExecuteOrderUseCase implements ExecuteOrderInputBoundary {
     private final ExecuteOrderOutputBoundary presenter;
 
     // In-memory active portfolio
-    private final PortfolioDataAccessInterface portfolioDataAccessInterface;
+    private final PortfolioGetSetDataAccessInterface portfolioDataAccessInterface;
 
     // Persistent portfolio storage
     private final ApplicationBusinessRules.PortfolioDataAccessInterface portfolioStorage;
@@ -30,7 +30,7 @@ public class ExecuteOrderUseCase implements ExecuteOrderInputBoundary {
 
     public ExecuteOrderUseCase(
             ExecuteOrderOutputBoundary presenter,
-            PortfolioDataAccessInterface portfolioDataAccessInterface,
+            PortfolioGetSetDataAccessInterface portfolioDataAccessInterface,
             ApplicationBusinessRules.PortfolioDataAccessInterface portfolioStorage,
             StockDataAccessInterface stockDataAccessInterface
     ) {

@@ -1,5 +1,10 @@
 [
   {
+    "portfolioId": "7557fa33-73b0-4a33-9956-a836c1af5f75",
+    "portfolioName": "sussy portfolio",
+    "dateCreated": "2026-12-06T14:23:43.565404500",
+    "cashBalance": 9999,
+    "portfolioValue": 9999,
     "portfolioId": "22c67fe3-eb37-4367-9e82-d5715549c676",
     "portfolioName": "idk",
     "dateCreated": "2026-12-06T14:19:27.532784900",
@@ -12,6 +17,95 @@
     "externalCashFlowSinceLastSnapshot": 0
   },
   {
+    "portfolioId": "07c48b25-0960-4e1a-be47-50c2264a8cb0",
+    "portfolioName": "sussy portfolio",
+    "dateCreated": "2026-12-06T14:44:28.836510400",
+    "cashBalance": 10019,
+    "portfolioValue": 10019,
+    "positions": {},
+    "orders": [],
+    "transactions": [],
+    "dailySnapshots": {},
+    "externalCashFlowSinceLastSnapshot": 20
+  },
+  {
+    "portfolioId": "9041ec72-0a0e-437e-889a-1610c4f41fc2",
+    "portfolioName": "sussy portfolio",
+    "dateCreated": "2026-12-06T14:45:43.444306",
+    "cashBalance": 9999,
+    "portfolioValue": 9999,
+    "positions": {},
+    "orders": [],
+    "transactions": [],
+    "dailySnapshots": {},
+    "externalCashFlowSinceLastSnapshot": 0
+  },
+  {
+    "portfolioId": "731379ea-f19e-443b-a721-57454f6cd70c",
+    "portfolioName": "sussy portfolio",
+    "dateCreated": "2026-12-06T14:46:06.059351100",
+    "cashBalance": 9999,
+    "portfolioValue": 9999,
+    "positions": {},
+    "orders": [],
+    "transactions": [],
+    "dailySnapshots": {},
+    "externalCashFlowSinceLastSnapshot": 0
+  },
+  {
+    "portfolioId": "a9148ae1-9fa7-450f-a8d5-1fabee275c32",
+    "portfolioName": "sussy portfolio",
+    "dateCreated": "2026-12-06T15:04:37.202869700",
+    "cashBalance": 9999,
+    "portfolioValue": 9999,
+    "positions": {},
+    "orders": [],
+    "transactions": [],
+    "dailySnapshots": {},
+    "externalCashFlowSinceLastSnapshot": 0
+  },
+  {
+    "portfolioId": "17fa482c-bad4-48fe-8baa-b466cdf0f55f",
+    "portfolioName": "sussy portfolio",
+    "dateCreated": "2026-12-06T15:05:35.715039900",
+    "cashBalance": 9999,
+    "portfolioValue": 9999,
+    "positions": {},
+    "orders": [],
+    "transactions": [],
+    "dailySnapshots": {},
+    "externalCashFlowSinceLastSnapshot": 0
+  },
+  {
+    "portfolioId": "ed8562b2-8c45-4e3a-884e-47d9e9451fa8",
+    "portfolioName": "sussy portfolio",
+    "dateCreated": "2026-12-06T20:17:27.565285",
+    "cashBalance": 9999,
+    "portfolioValue": 9999,
+    "positions": {},
+    "orders": [],
+    "transactions": [],
+    "dailySnapshots": {},
+    "externalCashFlowSinceLastSnapshot": 0
+  },
+  {
+    "portfolioId": "d7d8dffe-72ea-4811-a0d9-a3660b673d86",
+    "portfolioName": "sussy portfolio",
+    "dateCreated": "2026-12-06T20:19:22.608477100",
+    "cashBalance": 9999,
+    "portfolioValue": 9999,
+    "positions": {},
+    "orders": [],
+    "transactions": [],
+    "dailySnapshots": {},
+    "externalCashFlowSinceLastSnapshot": 0
+  },
+  {
+    "portfolioId": "9dee4d88-ea6c-435f-bebb-c0ee36c59a80",
+    "portfolioName": "sussy portfolio",
+    "dateCreated": "2026-12-06T20:22:44.358018700",
+    "cashBalance": 9999,
+    "portfolioValue": 9999,
     "portfolioId": "f4efb470-5d6e-4ccb-898b-0723a921d4d6",
     "portfolioName": "dwas",
     "dateCreated": "2026-12-06T14:30:24.985583",
@@ -24,6 +118,9 @@
     "externalCashFlowSinceLastSnapshot": 0
   },
   {
+    "portfolioId": "44248663-2d26-4d2a-a0fe-9b85eefd975b",
+    "portfolioName": "sussy portfolio",
+    "dateCreated": "2026-12-06T20:24:20.768433300",
     "portfolioId": "6ca7c569-a86d-4dac-acc2-d62f8f1cac78",
     "portfolioName": "sussy portfolio",
     "dateCreated": "2026-12-06T14:40:43.688818900",

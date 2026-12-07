@@ -1,5 +1,7 @@
 package Entities;
 
+import java.util.Optional;
+
 /* Class Overview:
 One current holding in a stock: long or short, how many shares, at what average entry price. Immutable.
  */
@@ -37,5 +39,26 @@ public final class Position {
     public double unrealizedPnl(double currentPrice) {
         double perShare = currentPrice - averagePrice;
         return (side == PositionSide.LONG ? perShare : -perShare) * quantity;
+    }
+
+    /** This position after adding more shares on the same side; the average price is weighted. */
+    public Position adding(int extraQuantity, double price) {
+        if (extraQuantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be positive");
+        }
+        int total = quantity + extraQuantity;
+        double average = (averagePrice * quantity + price * extraQuantity) / total;
+        return new Position(symbol, side, total, average);
+    }
+
+    /** This position after closing some shares; empty when fully closed. The average price doesn't change. */
+    public Optional<Position> reducing(int closedQuantity) {
+        if (closedQuantity <= 0 || closedQuantity > quantity) {
+            throw new IllegalArgumentException("Invalid quantity to close: " + closedQuantity);
+        }
+        if (closedQuantity == quantity) {
+            return Optional.empty();
+        }
+        return Optional.of(new Position(symbol, side, quantity - closedQuantity, averagePrice));
     }
 }

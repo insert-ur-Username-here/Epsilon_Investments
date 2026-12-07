@@ -6,7 +6,7 @@ import ApplicationBusinessRules.OutputBoundary.MarketOrderOutputBoundary;
 import ApplicationBusinessRules.OutputData.MarketOrderOutputData;
 import Entities.MarketOrder;
 import Entities.Portfolio;
-import ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface;
+import ApplicationBusinessRules.DataAccessInterface.PortfolioGetSetDataAccessInterface;
 import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
 
 import java.math.BigDecimal;
@@ -14,11 +14,11 @@ import java.math.BigDecimal;
 public class MarketOrderUseCase implements MarketOrderInputBoundary {
 
     private final MarketOrderOutputBoundary presenter;
-    private final PortfolioDataAccessInterface portfolioDataAccessInterface;
+    private final PortfolioGetSetDataAccessInterface portfolioDataAccessInterface;
     private final StockDataAccessInterface stockDataAccessInterface;
 
     public MarketOrderUseCase(MarketOrderOutputBoundary presenter,
-                              PortfolioDataAccessInterface portfolioDataAccessInterface,
+                              PortfolioGetSetDataAccessInterface portfolioDataAccessInterface,
                               StockDataAccessInterface stockDataAccessInterface) {
         this.presenter = presenter;
         this.portfolioDataAccessInterface = portfolioDataAccessInterface;
