@@ -27,55 +27,70 @@ public class CreatePortfolioViewModel {
         return success;
     }
 
-    public void setSuccess(boolean success) {
-        this.success = success;
-    }
-
     public String getMessage() {
         return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
     }
 
     public UUID getPortfolioId() {
         return portfolioId;
     }
 
-    public void setPortfolioId(UUID portfolioId) {
-        this.portfolioId = portfolioId;
-    }
-
     public String getPortfolioName() {
         return portfolioName;
-    }
-
-    public void setPortfolioName(String portfolioName) {
-        this.portfolioName = portfolioName;
     }
 
     public LocalDateTime getDateCreated() {
         return dateCreated;
     }
 
-    public void setDateCreated(LocalDateTime dateCreated) {
-        this.dateCreated = dateCreated;
-    }
-
     public BigDecimal getInitialCash() {
         return initialCash;
-    }
-
-    public void setInitialCash(BigDecimal initialCash) {
-        this.initialCash = initialCash;
     }
 
     public BigDecimal getPortfolioValue() {
         return portfolioValue;
     }
 
-    public void setPortfolioValue(BigDecimal portfolioValue) {
-        this.portfolioValue = portfolioValue;
+    public void setSuccess(boolean success) {
+        boolean oldValue = this.success;
+        this.success = success;
+        support.firePropertyChange("success", oldValue, success);
     }
+
+    public void setMessage(String message) {
+        String oldValue = this.message;
+        this.message = message;
+        support.firePropertyChange("message", oldValue, message);
+    }
+
+    public void setPortfolioId(UUID portfolioId) {
+        UUID oldValue = this.portfolioId;
+        this.portfolioId = portfolioId;
+        support.firePropertyChange("portfolioId", oldValue, portfolioId);
+    }
+
+    public void setPortfolioName(String portfolioName) {
+        String oldValue = this.portfolioName;
+        this.portfolioName = portfolioName;
+        support.firePropertyChange("portfolioName", oldValue, portfolioName);
+    }
+
+    public void setDateCreated(LocalDateTime dateCreated) {
+        LocalDateTime oldValue = this.dateCreated;
+        this.dateCreated = dateCreated;
+        support.firePropertyChange("dateCreated", oldValue, dateCreated);
+    }
+
+    public void setInitialCash(BigDecimal initialCash) {
+        BigDecimal oldValue = this.initialCash;
+        this.initialCash = initialCash;
+        support.firePropertyChange("initialCash", oldValue, initialCash);
+    }
+
+    public void setPortfolioValue(BigDecimal portfolioValue) {
+        BigDecimal oldValue = this.portfolioValue;
+        this.portfolioValue = portfolioValue;
+        support.firePropertyChange("portfolioValue", oldValue, portfolioValue);
+    }
+
 }

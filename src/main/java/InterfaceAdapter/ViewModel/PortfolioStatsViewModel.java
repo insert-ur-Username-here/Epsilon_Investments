@@ -10,7 +10,9 @@ public class PortfolioStatsViewModel {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private PortfolioStatsState state = new PortfolioStatsState();
 
-    public PortfolioStatsState getState() { return state; }
+    public PortfolioStatsState getState() {
+        return state;
+    }
 
     public void setState(PortfolioStatsState state) {
         this.state = state;

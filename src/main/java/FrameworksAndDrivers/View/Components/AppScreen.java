@@ -1,6 +1,7 @@
 package FrameworksAndDrivers.View.Components;
 
 public enum AppScreen {
+    MENU, 
     PORTFOLIO,
     STOCKS,
     NEWS,

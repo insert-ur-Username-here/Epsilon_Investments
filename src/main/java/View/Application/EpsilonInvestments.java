@@ -20,7 +20,6 @@ import FrameworksAndDrivers.DataAccess.*;
 import FrameworksAndDrivers.Database.PortfolioDataStorage;
 import FrameworksAndDrivers.View.*;
 import FrameworksAndDrivers.View.Components.AppScreen;
-import FrameworksAndDrivers.View.Components.SidebarPanel;
 
 import InterfaceAdapter.Controller.*;
 import InterfaceAdapter.Presenter.*;
@@ -31,14 +30,17 @@ import FrameworksAndDrivers.DataAccess.FakeMarketDataGateway;
 import FrameworksAndDrivers.DataAccess.PortfolioPositionGateway;
 
 import javax.swing.*;
+
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
+import java.util.function.Consumer;
 
 import static FrameworksAndDrivers.View.ChartView.toPage;
 
@@ -194,12 +196,7 @@ public class EpsilonInvestments {
                 deletePortfolioViewModel
         );
 
-        AccountView accountView = new AccountView(
-                new SidebarPanel(
-                        AppScreen.PORTFOLIO,
-                        screen -> handleNavigate(toPage(screen), null)
-                )
-        );
+        AccountView accountView = new AccountView();
 
         // --------------------------------------------------
         // Execute Orders
@@ -222,26 +219,24 @@ public class EpsilonInvestments {
                 );
 
         // --------------------------------------------------
-        // Initial Portfolio
+        // Load saved portfolios
         // --------------------------------------------------
 
-        Portfolio initialPortfolio =
-                activePortfolioAccess.getPortfolio();
+        // Load all portfolios from persistent storage.
+        List<StartView.PortfolioItem> portfolioItems =
+                new ArrayList<>();
 
-        if (initialPortfolio != null) {
-
-            portfolioStorage.save(initialPortfolio);
-
-            startView.setPortfolios(
-                    List.of(
-                            new StartView.PortfolioItem(
-                                    initialPortfolio.getPortfolioId(),
-                                    initialPortfolio.getPortfolioName(),
-                                    initialPortfolio.getPortfolioValue()
-                            )
+        for (Portfolio portfolio : portfolioStorage.findAll()) {
+            portfolioItems.add(
+                    new StartView.PortfolioItem(
+                            portfolio.getPortfolioId(),
+                            portfolio.getPortfolioName(),
+                            portfolio.getPortfolioValue()
                     )
             );
         }
+
+        startView.setPortfolios(portfolioItems);
 
         // --------------------------------------------------
         // Active Portfolio Tracking
@@ -252,20 +247,29 @@ public class EpsilonInvestments {
 
         Supplier<UUID> currentPortfolio =
                 activePortfolioId::get;
+        MenuView menuView = new MenuView();
+
+        Consumer<AppScreen> appNavigator = screen -> {
+            if (screen == AppScreen.MENU) {
+                menuView.draw(myFrame);
+            } else {
+                handleNavigate(toPage(screen), null);
+            }
+        };
 
         // --------------------------------------------------
         // Views Using Controllers
         // --------------------------------------------------
 
         ExposureView exposureView = new ExposureView(
-                screen -> handleNavigate(toPage(screen), null),
+                appNavigator,
                 exposureController,
                 exposureViewModel,
                 currentPortfolio
         );
 
         PortfolioStatsView statsView = new PortfolioStatsView(
-                screen -> handleNavigate(toPage(screen), null),
+                appNavigator,
                 statsController,
                 statsViewModel,
                 currentPortfolio
@@ -320,7 +324,15 @@ public class EpsilonInvestments {
 
         myFrame.addWindowListener(new WindowAdapter() {
             @Override
-            public void windowClosed(WindowEvent event) {
+            public void windowClosing(WindowEvent event) {
+                UUID portfolioId = activePortfolioId.get();
+                if (portfolioId != null) {
+                    Portfolio active = activePortfolioAccess.getPortfolio();
+                    if (active != null &&
+                            portfolioId.equals(active.getPortfolioId())) {
+                        portfolioStorage.save(active);
+                    }
+                }
                 orderTimer.stop();
                 chartFeature.closeAllWindows();
             }
@@ -329,8 +341,6 @@ public class EpsilonInvestments {
         // --------------------------------------------------
         // Menu
         // --------------------------------------------------
-
-        MenuView menuView = new MenuView();
 
         menuView.setBackListener(e -> {
 
@@ -351,6 +361,7 @@ public class EpsilonInvestments {
         menuView.setPortfolioListener(e -> {
             refreshAccount(accountView, portfolioStorage, currentPortfolio.get());
             accountView.draw(myFrame); // draw() installs its own content pane
+            statsView.draw(myFrame);
         });
 
         menuView.setStocksListener(e -> {

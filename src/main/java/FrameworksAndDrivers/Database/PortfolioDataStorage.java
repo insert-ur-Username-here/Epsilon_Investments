@@ -68,7 +68,8 @@ public class PortfolioDataStorage implements PortfolioDataAccessInterface {
         try {
             String json = Files.readString(file, StandardCharsets.UTF_8);
             List<Portfolio> stored = gson.fromJson(
-                    json, new TypeToken<List<Portfolio>>() { }.getType());
+                    json, new TypeToken<List<Portfolio>>() {
+                    }.getType());
             if (stored != null) {
                 for (Portfolio p : stored) {
                     portfolios.put(p.getPortfolioId(), p);

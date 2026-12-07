@@ -49,14 +49,22 @@ public class PortfolioStatsPresenter implements CheckPortfolioStatsByTimeOutputB
 
     private static String label(StatsTimeRange range) {
         switch (range) {
-            case DAY:        return "1D";
-            case WEEK:       return "1W";
-            case MONTH:      return "1M";
-            case SIX_MONTHS: return "6M";
-            case YTD:        return "YTD";
-            case YEAR:       return "1Y";
-            case FIVE_YEARS: return "5Y";
-            default:         return range.name();
+            case DAY:
+                return "1D";
+            case WEEK:
+                return "1W";
+            case MONTH:
+                return "1M";
+            case SIX_MONTHS:
+                return "6M";
+            case YTD:
+                return "YTD";
+            case YEAR:
+                return "1Y";
+            case FIVE_YEARS:
+                return "5Y";
+            default:
+                return range.name();
         }
     }
 }

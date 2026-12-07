@@ -27,13 +27,29 @@ public class CheckExposureBySecurityOutputData {
         this.rows = List.copyOf(rows);
     }
 
-    public String getPortfolioName() { return portfolioName; }
-    public BigDecimal getTotalValue() { return totalValue; }
-    public BigDecimal getCashBalance() { return cashBalance; }
-    public BigDecimal getCashPercent() { return cashPercent; }
-    public List<ExposureRow> getRows() { return rows; }
+    public String getPortfolioName() {
+        return portfolioName;
+    }
 
-    /** One security's share of the portfolio. Market value is negative for shorts. */
+    public BigDecimal getTotalValue() {
+        return totalValue;
+    }
+
+    public BigDecimal getCashBalance() {
+        return cashBalance;
+    }
+
+    public BigDecimal getCashPercent() {
+        return cashPercent;
+    }
+
+    public List<ExposureRow> getRows() {
+        return rows;
+    }
+
+    /**
+     * One security's share of the portfolio. Market value is negative for shorts.
+     */
     public static final class ExposureRow {
         private final String symbol;
         private final PositionSide side;
@@ -53,11 +69,28 @@ public class CheckExposureBySecurityOutputData {
             this.percentOfPortfolio = percentOfPortfolio;
         }
 
-        public String getSymbol() { return symbol; }
-        public PositionSide getSide() { return side; }
-        public int getQuantity() { return quantity; }
-        public BigDecimal getPrice() { return price; }
-        public BigDecimal getMarketValue() { return marketValue; }
-        public BigDecimal getPercentOfPortfolio() { return percentOfPortfolio; }
+        public String getSymbol() {
+            return symbol;
+        }
+
+        public PositionSide getSide() {
+            return side;
+        }
+
+        public int getQuantity() {
+            return quantity;
+        }
+
+        public BigDecimal getPrice() {
+            return price;
+        }
+
+        public BigDecimal getMarketValue() {
+            return marketValue;
+        }
+
+        public BigDecimal getPercentOfPortfolio() {
+            return percentOfPortfolio;
+        }
     }
 }
