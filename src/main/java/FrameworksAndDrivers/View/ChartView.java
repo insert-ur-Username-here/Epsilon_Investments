@@ -23,6 +23,13 @@ import org.jfree.data.time.Second;
 import org.jfree.data.time.TimeSeries;
 import org.jfree.data.time.TimeSeriesCollection;
 import org.jfree.data.xy.DefaultHighLowDataset;
+import org.jfree.chart.axis.DateAxis;
+import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.plot.CombinedDomainXYPlot;
+import org.jfree.chart.renderer.xy.StandardXYBarPainter;
+import org.jfree.chart.renderer.xy.XYBarRenderer;
+import org.jfree.data.xy.XYBarDataset;
+import java.util.ArrayList;
 
 import javax.swing.*;
 import java.awt.BasicStroke;
@@ -74,6 +81,14 @@ public class ChartView extends JPanel {
     private final JComboBox<String> chartTypeBox = new JComboBox<>(new String[]{CANDLESTICK, LINE});
     private final JCheckBox smaBox = new JCheckBox("SMA", true);
     private final JSpinner smaPeriod = new JSpinner(new SpinnerNumberModel(20, 1, 500, 1));
+    private final JCheckBox rsiBox = new JCheckBox("RSI", true);
+    private final JSpinner rsiPeriod = new JSpinner(new SpinnerNumberModel(14, 2, 100, 1));
+    private final JCheckBox macdBox = new JCheckBox("MACD", true);
+    private final JSpinner macdFast = new JSpinner(new SpinnerNumberModel(12, 1, 200, 1));
+    private final JSpinner macdSlow = new JSpinner(new SpinnerNumberModel(26, 2, 400, 1));
+    private final JSpinner macdSignal = new JSpinner(new SpinnerNumberModel(9, 1, 100, 1));
+    private final JCheckBox emaBox = new JCheckBox("EMA", false);
+    private final JSpinner emaPeriod = new JSpinner(new SpinnerNumberModel(12, 1, 500, 1));
     private final JButton refreshButton = new JButton("Refresh");
     private final ChartPanel chartPanel = new ChartPanel(null);
     private final JLabel errorLabel = new JLabel(" ");
@@ -86,6 +101,10 @@ public class ChartView extends JPanel {
     private String currentSymbol; // null until open() is called
     private ChartState lastState = new ChartState();
     private boolean suppressEvents; // true while the program (not the user) changes controls
+
+    private final Timer autoRefresh = new Timer(30_000, e -> {
+        if (isShowing() && refreshButton.isEnabled()) load(true);
+    });
 
     private final boolean windowed;
     private final JButton popOutButton = new JButton("Open in new window");
@@ -112,7 +131,7 @@ public class ChartView extends JPanel {
         ownedLabel.setFont(ownedLabel.getFont().deriveFont(Font.PLAIN, 14f));
         errorLabel.setForeground(DOWN);
         errorLabel.setVisible(false);
-        chartPanel.setPreferredSize(new Dimension(800, 420));
+        chartPanel.setPreferredSize(new Dimension(800, 600));
 
         setLayout(new BorderLayout());
 
@@ -138,14 +157,15 @@ public class ChartView extends JPanel {
         refreshButton.addActionListener(e -> load());
         chartTypeBox.addActionListener(e -> render()); // view-only: redraw the data we already have
         smaBox.addActionListener(e -> render()); // view-only: show or hide the line
+        rsiBox.addActionListener(e -> render());
+        macdBox.addActionListener(e -> render());
+        emaBox.addActionListener(e -> render());
         transactionsButton.addActionListener(e -> leave(Page.TRANSACTIONS, currentSymbol));
         newsButton.addActionListener(e -> leave(Page.NEWS, currentSymbol));
 
         popOutButton.setVisible(false);
         popOutButton.addActionListener(e -> popOut());
     }
-
-    // TODO: API here
 
     /** Show a stock's chart. companyName may be null. */
     public void open(String symbol, String companyName) {
@@ -167,10 +187,11 @@ public class ChartView extends JPanel {
         timeFrameBox.setSelectedItem(timeFrame == null ? TimeFrame.ONE_DAY : timeFrame);
         suppressEvents = false;
 
-        viewModel.setState(new ChartState());   // drop the previous stock's data first
+        viewModel.setState(new ChartState()); // drop the previous stock's data first
         lastState = viewModel.getState();
         render();
         load();
+        autoRefresh.restart();
     }
 
     // if only given symbol
@@ -218,17 +239,34 @@ public class ChartView extends JPanel {
     }
 
     private JPanel buildGraphSection() {
-        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        toolbar.add(new JLabel("Timeframe"));
-        toolbar.add(timeFrameBox);
-        toolbar.add(chartTypeBox);
-        toolbar.add(smaBox);
-        toolbar.add(smaPeriod);
-        toolbar.add(refreshButton);
-
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        row1.add(new JLabel("Timeframe"));
+        row1.add(timeFrameBox);
+        row1.add(chartTypeBox);
+        row1.add(refreshButton);
         if (!windowed) {
-            toolbar.add(popOutButton);
+            row1.add(popOutButton);
         }
+
+        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        row2.add(smaBox);
+        row2.add(smaPeriod);
+        row2.add(emaBox);
+        row2.add(emaPeriod);
+        row2.add(rsiBox);
+        row2.add(rsiPeriod);
+        row2.add(macdBox);
+        row2.add(macdFast);
+        row2.add(macdSlow);
+        row2.add(macdSignal);
+
+        JPanel toolbar = new JPanel(new GridLayout(2, 1));
+        toolbar.add(row1);
+        toolbar.add(row2);
+
+        macdFast.setToolTipText("MACD fast period");
+        macdSlow.setToolTipText("MACD slow period");
+        macdSignal.setToolTipText("MACD signal period");
 
         JPanel section = new JPanel(new BorderLayout());
         section.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));   // the wireframe's graph box
@@ -271,8 +309,9 @@ public class ChartView extends JPanel {
         }
     }
 
-    /** Forget the chart. Called when a pop-out window is closed. */
+    /** Forget the chart, stop the autorefreshes. Called when a pop-out window is closed. */
     public void close() {
+        autoRefresh.stop();
         controller.exit();
     }
 
@@ -309,18 +348,37 @@ public class ChartView extends JPanel {
         }
     }
     private void load() {
+        load(false);
+    }
+
+    private void load(boolean silent) {
         if (currentSymbol == null) {
-            return; // nothing opened yet
+            return;
         }
         String symbol = currentSymbol;
         TimeFrame timeFrame = (TimeFrame) timeFrameBox.getSelectedItem();
-        List<IndicatorSpec> specs = List.of(IndicatorSpec.sma((Integer) smaPeriod.getValue()));
+        int fast = (Integer) macdFast.getValue();
+        int slow = (Integer) macdSlow.getValue();
+        if (slow <= fast) {
+            errorLabel.setText("MACD slow period must be greater than the fast period.");
+            errorLabel.setVisible(true);
+            return;
+        }
 
-        setBusy(true);
+        List<IndicatorSpec> specs = List.of(
+                IndicatorSpec.sma((Integer) smaPeriod.getValue()),
+                IndicatorSpec.ema((Integer) emaPeriod.getValue()),
+                IndicatorSpec.rsi((Integer) rsiPeriod.getValue()),
+                IndicatorSpec.macd(fast, slow, (Integer) macdSignal.getValue()));
+
+        if (!silent) {
+            setBusy(true);
+        }
+
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
-                controller.load(symbol, timeFrame, CANDLE_COUNT, specs); // network calls on separate thread
+                controller.load(symbol, timeFrame, CANDLE_COUNT, specs);
                 return null;
             }
 
@@ -333,13 +391,17 @@ public class ChartView extends JPanel {
                     if (cause instanceof Error) {
                         throw (Error) cause;
                     }
-                    cause.printStackTrace(); // for debugging
-                    errorLabel.setText("Something went wrong while loading the chart. Please try again.");
-                    errorLabel.setVisible(true);
+                    cause.printStackTrace();
+                    if (!silent) {
+                        errorLabel.setText("Something went wrong while loading the chart. Please try again.");
+                        errorLabel.setVisible(true);
+                    }
                 } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt(); // revert the interruption flag so future code can check it
+                    Thread.currentThread().interrupt();
                 } finally {
-                    setBusy(false); // go back to business
+                    if (!silent) {
+                        setBusy(false);
+                    }
                 }
             }
         }.execute();
@@ -349,6 +411,10 @@ public class ChartView extends JPanel {
         refreshButton.setEnabled(!busy);
         timeFrameBox.setEnabled(!busy);
         smaPeriod.setEnabled(!busy);
+        emaPeriod.setEnabled(!busy);
+        macdFast.setEnabled(!busy);
+        macdSlow.setEnabled(!busy);
+        macdSignal.setEnabled(!busy);
         // spinning wheel of death if busy
         setCursor(busy ? Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR) : Cursor.getDefaultCursor());
     }
@@ -391,19 +457,18 @@ public class ChartView extends JPanel {
         }
 
         // Indicator lines, drawn as a second dataset on the same axes
-        if (smaBox.isSelected() && !s.getIndicatorLines().isEmpty()) {
-            TimeSeriesCollection overlay = new TimeSeriesCollection();
-            for (IndicatorLine line : s.getIndicatorLines()) {
-                TimeSeries series = new TimeSeries(line.getLabel());
-                int n = Math.min(rows.size(), line.getValues().size());
-                for (int i = 0; i < n; i++) {
-                    double v = line.getValues().get(i);
-                    if (!Double.isNaN(v)) {   // NaN = warm-up period: leave a gap
-                        series.addOrUpdate(new Second(new Date(rows.get(i).getTimestamp() * 1000L)), v);
-                    }
-                }
-                overlay.addSeries(series);
-            }
+        TimeSeriesCollection overlay = new TimeSeriesCollection();
+        for (IndicatorLine line : s.getIndicatorLines()) {
+            if (!line.isOverlay()) continue;
+            String label = line.getLabel();
+            boolean show = label.startsWith("SMA") ? smaBox.isSelected()
+                    : label.startsWith("EMA") ? emaBox.isSelected()
+                    : true;
+            if (!show) continue;
+            TimeSeries ts = toTimeSeries(line, rows);
+            if (ts.getItemCount() > 0) overlay.addSeries(ts);
+        }
+        if (overlay.getSeriesCount() > 0) {
             plot.setDataset(1, overlay);
             plot.setRenderer(1, new XYLineAndShapeRenderer(true, false));
         }
@@ -432,11 +497,11 @@ public class ChartView extends JPanel {
         }
         double pad = (hi - lo) * 0.05;
         if (pad <= 0) {
-            pad = Math.max(hi * 0.01, 0.01);   // flat data: avoid a zero-height range
+            pad = Math.max(hi * 0.01, 0.01); // flat data: avoid a zero-height range
         }
         plot.getRangeAxis().setRange(lo - pad, hi + pad);
 
-        return chart;
+        return withIndicatorPanels(chart, s);
     }
 
     private DefaultHighLowDataset toOhlc(ChartState s) {
@@ -488,7 +553,7 @@ public class ChartView extends JPanel {
                 smallest = gap;
             }
         }
-        return smallest == Long.MAX_VALUE ? 60_000.0 : smallest * 1000.0;   // timestamps are seconds
+        return smallest == Long.MAX_VALUE ? 60_000.0 : smallest * 1000.0; // timestamps are seconds
     }
 
     public interface PopOutAction {
@@ -497,5 +562,95 @@ public class ChartView extends JPanel {
 
     public static ChartView windowed(ChartController controller, ChartViewModel viewModel) {
         return new ChartView(controller, viewModel, (page, symbol) -> { }, true);
+    }
+    private JFreeChart withIndicatorPanels(JFreeChart priceChart, ChartState s) {
+        List<XYPlot> panels = new ArrayList<>();
+        if (rsiBox.isSelected()) {
+            XYPlot rsi = buildRsiPlot(s);
+            if (rsi != null) panels.add(rsi);
+        }
+        if (macdBox.isSelected()) {
+            XYPlot macd = buildMacdPlot(s);
+            if (macd != null) panels.add(macd);
+        }
+        if (panels.isEmpty()) {
+            return priceChart;   // nothing to add, or still warming up
+        }
+
+        XYPlot pricePlot = priceChart.getXYPlot();
+        CombinedDomainXYPlot combined = new CombinedDomainXYPlot((DateAxis) pricePlot.getDomainAxis());
+        combined.add(pricePlot, 3);
+        for (XYPlot panel : panels) {
+            combined.add(panel, 1);
+        }
+        return new JFreeChart(null, JFreeChart.DEFAULT_TITLE_FONT, combined, true);
+    }
+
+    private XYPlot buildRsiPlot(ChartState s) {
+        TimeSeriesCollection data = new TimeSeriesCollection();
+        for (IndicatorLine line : s.getIndicatorLines()) {
+            if (!IndicatorLine.RSI_PANEL.equals(line.getPanel())) continue;
+            TimeSeries ts = toTimeSeries(line, s.getCandles());
+            if (ts.getItemCount() > 0) data.addSeries(ts);
+        }
+        if (data.getSeriesCount() == 0) return null;
+
+        XYPlot plot = new XYPlot(data, null, new NumberAxis("RSI"),
+                new XYLineAndShapeRenderer(true, false));
+        plot.getRangeAxis().setRange(0, 100);
+        for (double level : new double[]{30, 70}) {
+            ValueMarker m = new ValueMarker(level);
+            m.setPaint(Color.GRAY);
+            m.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,
+                    10f, new float[]{4f, 4f}, 0f));
+            plot.addRangeMarker(m);
+        }
+        return plot;
+    }
+
+    private XYPlot buildMacdPlot(ChartState s) {
+        TimeSeriesCollection lines = new TimeSeriesCollection();
+        TimeSeriesCollection bars = new TimeSeriesCollection();
+        for (IndicatorLine line : s.getIndicatorLines()) {
+            if (!IndicatorLine.MACD_PANEL.equals(line.getPanel())) continue;
+            TimeSeries ts = toTimeSeries(line, s.getCandles());
+            if (ts.getItemCount() == 0) continue;
+            if (line.getLabel().endsWith("histogram")) {
+                bars.addSeries(ts);
+            } else {
+                lines.addSeries(ts);
+            }
+        }
+        if (lines.getSeriesCount() == 0 && bars.getSeriesCount() == 0) return null;
+
+        XYPlot plot = new XYPlot(lines, null, new NumberAxis("MACD"),
+                new XYLineAndShapeRenderer(true, false));
+
+        if (bars.getSeriesCount() > 0) {
+            // bar width must be given in milliseconds, or the bars are 1 second wide and invisible
+            double width = smallestGapMillis(s.getCandles()) * 0.8;
+            XYBarRenderer barRenderer = new XYBarRenderer(0.0);
+            barRenderer.setShadowVisible(false);
+            barRenderer.setBarPainter(new StandardXYBarPainter());
+            plot.setDataset(1, new XYBarDataset(bars, width));
+            plot.setRenderer(1, barRenderer);
+        }
+
+        ValueMarker zero = new ValueMarker(0);
+        zero.setPaint(Color.GRAY);
+        plot.addRangeMarker(zero);
+        return plot;
+    }
+
+    private static TimeSeries toTimeSeries(IndicatorLine line, List<CandleRow> rows) {
+        TimeSeries series = new TimeSeries(line.getLabel());
+        int n = Math.min(rows.size(), line.getValues().size());
+        for (int i = 0; i < n; i++) {
+            double v = line.getValues().get(i);
+            if (!Double.isNaN(v)) {   // NaN = warm-up: leave a gap
+                series.addOrUpdate(new Second(new Date(rows.get(i).getTimestamp() * 1000L)), v);
+            }
+        }
+        return series;
     }
 }

@@ -29,6 +29,15 @@ public final class IndicatorSpec {
     public static IndicatorSpec sma(int period) {
         return new IndicatorSpec(IndicatorType.SMA, List.of(period));
     }
+    public static IndicatorSpec rsi(int period) {
+        return new IndicatorSpec(IndicatorType.RSI, List.of(period));
+    }
+    public static IndicatorSpec macd(int fast, int slow, int signal) {
+        return new IndicatorSpec(IndicatorType.MACD, List.of(fast, slow, signal));
+    }
+    public static IndicatorSpec ema(int period) {
+        return new IndicatorSpec(IndicatorType.EMA, List.of(period));
+    }
 
     public IndicatorType getType() { return type; }
     public List<Integer> getParams() { return params; }

@@ -1,10 +1,5 @@
 [
   {
-    "portfolioId": "7557fa33-73b0-4a33-9956-a836c1af5f75",
-    "portfolioName": "sussy portfolio",
-    "dateCreated": "2026-12-06T14:23:43.565404500",
-    "cashBalance": 9999,
-    "portfolioValue": 9999,
     "portfolioId": "22c67fe3-eb37-4367-9e82-d5715549c676",
     "portfolioName": "idk",
     "dateCreated": "2026-12-06T14:19:27.532784900",
@@ -101,11 +96,6 @@
     "externalCashFlowSinceLastSnapshot": 0
   },
   {
-    "portfolioId": "9dee4d88-ea6c-435f-bebb-c0ee36c59a80",
-    "portfolioName": "sussy portfolio",
-    "dateCreated": "2026-12-06T20:22:44.358018700",
-    "cashBalance": 9999,
-    "portfolioValue": 9999,
     "portfolioId": "f4efb470-5d6e-4ccb-898b-0723a921d4d6",
     "portfolioName": "dwas",
     "dateCreated": "2026-12-06T14:30:24.985583",
@@ -118,9 +108,6 @@
     "externalCashFlowSinceLastSnapshot": 0
   },
   {
-    "portfolioId": "44248663-2d26-4d2a-a0fe-9b85eefd975b",
-    "portfolioName": "sussy portfolio",
-    "dateCreated": "2026-12-06T20:24:20.768433300",
     "portfolioId": "6ca7c569-a86d-4dac-acc2-d62f8f1cac78",
     "portfolioName": "sussy portfolio",
     "dateCreated": "2026-12-06T14:40:43.688818900",
