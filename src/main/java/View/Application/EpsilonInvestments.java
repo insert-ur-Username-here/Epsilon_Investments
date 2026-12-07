@@ -4,18 +4,19 @@ package View.Application;
 import ApplicationBusinessRules.CheckExposureBySecurity.CheckExposureBySecurityInteractor;
 import ApplicationBusinessRules.CheckPortfolioStatsByTime.CheckPortfolioStatsByTimeInteractor;
 import ApplicationBusinessRules.CreatePortfolio.CreatePortfolioInteractor;
-import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;
-import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
+import ApplicationBusinessRules.DataAccessInterface.*;
 import ApplicationBusinessRules.DeletePortfolio.DeletePortfolioInteractor;
-import ApplicationBusinessRules.OutputBoundary.ExecuteOrderOutputBoundary;
+import ApplicationBusinessRules.InputBoundary.ExitChartInputBoundary;
+import ApplicationBusinessRules.InputBoundary.LoadChartInputBoundary;
 import ApplicationBusinessRules.UpdatePortfolioCash.UpdatePortfolioCashInteractor;
 import ApplicationBusinessRules.UseCaseInteractor.ExecuteOrderUseCase;
 
+import ApplicationBusinessRules.UseCaseInteractor.ExitChart;
+import ApplicationBusinessRules.UseCaseInteractor.LoadChart;
 import Entities.Portfolio;
 
-import FrameworksAndDrivers.DataAccess.FinnhubMarketData;
-import FrameworksAndDrivers.DataAccess.SussyPortfolio;
-import FrameworksAndDrivers.DataAccess.SussyStock;
+import Entities.TimeFrame;
+import FrameworksAndDrivers.DataAccess.*;
 import FrameworksAndDrivers.Database.PortfolioDataStorage;
 import FrameworksAndDrivers.View.*;
 import FrameworksAndDrivers.View.Components.AppScreen;
@@ -24,6 +25,10 @@ import FrameworksAndDrivers.View.Components.SidebarPanel;
 import InterfaceAdapter.Controller.*;
 import InterfaceAdapter.Presenter.*;
 import InterfaceAdapter.ViewModel.*;
+
+import ApplicationBusinessRules.DataAccessInterface.PositionGateway;
+import FrameworksAndDrivers.DataAccess.FakeMarketDataGateway;
+import FrameworksAndDrivers.DataAccess.PortfolioPositionGateway;
 
 import javax.swing.*;
 import java.awt.*;
@@ -44,14 +49,14 @@ public class EpsilonInvestments {
 
     public void start() {
         start(
-                (ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface)
+                (PortfolioGetSetDataAccessInterface)
                         new SussyPortfolio(),
                 new SussyStock()
         );
     }
 
     public JFrame start(
-            ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface portfolioDataAccess,
+            PortfolioGetSetDataAccessInterface portfolioDataAccess,
             StockDataAccessInterface stockDataAccess
     ) {
 
@@ -71,17 +76,14 @@ public class EpsilonInvestments {
         // --------------------------------------------------
 
         // Active in-memory portfolio access
-        ApplicationBusinessRules.DataAccessInterface.PortfolioDataAccessInterface activePortfolioAccess =
+        PortfolioGetSetDataAccessInterface activePortfolioAccess =
                 portfolioDataAccess;
 
         // Persistent portfolio storage
         ApplicationBusinessRules.PortfolioDataAccessInterface portfolioStorage =
                 new PortfolioDataStorage(Path.of("data", "portfolios.json"));
 
-        MarketDataGateway marketData =
-                new FinnhubMarketData(
-                        System.getenv("FINNHUB_API_KEY")
-                );
+        MarketDataGateway marketData = createMarketData();
 
         // --------------------------------------------------
         // ViewModels
@@ -291,6 +293,23 @@ public class EpsilonInvestments {
         );
 
         // --------------------------------------------------
+        // Chart
+        // --------------------------------------------------
+
+        PositionGateway chartPositions =
+                new PortfolioPositionGateway(portfolioStorage, currentPortfolio);
+        ChartFeature chartFeature = new ChartFeature(myFrame, marketData, chartPositions, (page, symbol) -> {
+            if (page == Page.NEWS) {
+                // the searcher opens its own window, like the chart does
+                new SearcherNavigator().navigateTo(Page.NEWS, symbol == null ? "" : symbol);
+            } else {
+                JOptionPane.showMessageDialog(myFrame, page + " isn't available yet.");
+            }
+        });
+
+        exposureView.setSecurityListener(symbol -> chartFeature.showChart(symbol, null));
+
+        // --------------------------------------------------
         // Order Timer
         // --------------------------------------------------
 
@@ -303,6 +322,7 @@ public class EpsilonInvestments {
             @Override
             public void windowClosed(WindowEvent event) {
                 orderTimer.stop();
+                chartFeature.closeAllWindows();
             }
         });
 
@@ -328,13 +348,19 @@ public class EpsilonInvestments {
             startView.draw(myFrame);
         });
 
-        menuView.setPortfolioListener(
-                e -> myFrame.getContentPane().removeAll()
-        );
+        menuView.setPortfolioListener(e -> {
+            refreshAccount(accountView, portfolioStorage, currentPortfolio.get());
+            accountView.draw(myFrame); // draw() installs its own content pane
+        });
 
-        menuView.setStocksListener(
-                e -> myFrame.getContentPane().removeAll()
-        );
+        menuView.setStocksListener(e -> {
+            String symbol = JOptionPane.showInputDialog(myFrame,
+                    "Enter a ticker symbol (for example AAPL):", "Open Chart",
+                    JOptionPane.QUESTION_MESSAGE);
+            if (symbol != null && !symbol.isBlank()) {
+                chartFeature.showChart(symbol.trim(), null);
+            }
+        });
 
         menuView.setNewsListener(e -> {
 
@@ -442,5 +468,16 @@ public class EpsilonInvestments {
                     portfolio.getPortfolioValue()
             );
         });
+    }
+
+    // helper
+    private static MarketDataGateway createMarketData() {
+        String key = System.getenv("FINNHUB_API_KEY");
+        if (key == null || key.isBlank()) {
+            System.out.println("FINNHUB_API_KEY is not set: using fake market data.");
+            return new FakeMarketDataGateway();
+        }
+        // quotes are remembered for 15 seconds, so the chart and the exposure view share one price
+        return new CachingMarketDataGateway(new FinnhubMarketData(key), 15_000);
     }
 }

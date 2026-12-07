@@ -36,6 +36,8 @@ public class ExposureView implements ViewInterface {
     private final JLabel cashLabel = new JLabel("Cash: --");
     private final JLabel statusLabel = new JLabel(" ");
 
+    private Consumer<String> securityListener;
+
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new String[]{"Symbol", "Side", "Quantity", "Price", "Market Value", "% of Portfolio"}, 0) {
         @Override
@@ -99,6 +101,22 @@ public class ExposureView implements ViewInterface {
         JTable table = new JTable(tableModel);
         table.setRowHeight(24);
         table.setAutoCreateRowSorter(false); // keep the alphabetical order from the use case
+
+        table.setToolTipText("Double-click a holding to open its chart");
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() != 2 || securityListener == null) {
+                    return;
+                }
+                int viewRow = table.rowAtPoint(e.getPoint());
+                if (viewRow < 0) {
+                    return;
+                }
+                int modelRow = table.convertRowIndexToModel(viewRow);
+                securityListener.accept(String.valueOf(tableModel.getValueAt(modelRow, 0)));
+            }
+        });
 
         content.add(top, BorderLayout.NORTH);
         content.add(new JScrollPane(table), BorderLayout.CENTER);
@@ -187,5 +205,9 @@ public class ExposureView implements ViewInterface {
     private void showStatus(String text, boolean error) {
         statusLabel.setText(text);
         statusLabel.setForeground(error ? ERROR : Color.DARK_GRAY);
+    }
+
+    public void setSecurityListener(Consumer<String> listener) {
+        this.securityListener = listener;
     }
 }

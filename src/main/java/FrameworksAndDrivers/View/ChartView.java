@@ -87,7 +87,19 @@ public class ChartView extends JPanel {
     private ChartState lastState = new ChartState();
     private boolean suppressEvents; // true while the program (not the user) changes controls
 
+    private final boolean windowed;
+    private final JButton popOutButton = new JButton("Open in new window");
+    private PopOutAction popOutAction;
+    private String currentName;
+
     public ChartView(ChartController controller, ChartViewModel viewModel, Navigator navigator) {
+        this(controller, viewModel, navigator, false);
+    }
+
+
+    private ChartView(ChartController controller, ChartViewModel viewModel,
+                      Navigator navigator, boolean windowed) {
+        this.windowed = windowed;
         this.controller = controller;
         this.viewModel = viewModel;
         this.navigator = navigator;
@@ -103,7 +115,6 @@ public class ChartView extends JPanel {
         chartPanel.setPreferredSize(new Dimension(800, 420));
 
         setLayout(new BorderLayout());
-        add(new SidebarPanel(AppScreen.STOCKS, screen -> leave(toPage(screen), null)), BorderLayout.WEST);
 
         JScrollPane scroll = new JScrollPane(buildContent(),
                 ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,
@@ -112,7 +123,9 @@ public class ChartView extends JPanel {
 
         JPanel main = new JPanel(new BorderLayout());
         main.add(scroll, BorderLayout.CENTER);
-        main.add(buildBottomBar(), BorderLayout.SOUTH);
+        if (!windowed) {
+            main.add(buildBottomBar(), BorderLayout.SOUTH);
+        }
         add(main, BorderLayout.CENTER);
 
         // The presenter fires this from the worker thread, so hop to the Swing thread first
@@ -127,26 +140,34 @@ public class ChartView extends JPanel {
         smaBox.addActionListener(e -> render()); // view-only: show or hide the line
         transactionsButton.addActionListener(e -> leave(Page.TRANSACTIONS, currentSymbol));
         newsButton.addActionListener(e -> leave(Page.NEWS, currentSymbol));
+
+        popOutButton.setVisible(false);
+        popOutButton.addActionListener(e -> popOut());
     }
 
     // TODO: API here
 
     /** Show a stock's chart. companyName may be null. */
     public void open(String symbol, String companyName) {
+        open(symbol, companyName, TimeFrame.ONE_DAY);
+    }
+
+    public void open(String symbol, String companyName, TimeFrame timeFrame) {
         if (symbol == null || symbol.isBlank()) {
             return;
         }
         currentSymbol = symbol.trim().toUpperCase();
         boolean hasName = companyName != null && !companyName.isBlank();
-        nameLabel.setText(hasName ? companyName.trim() : currentSymbol);
+        currentName = hasName ? companyName.trim() : null;
+        nameLabel.setText(hasName ? currentName : currentSymbol);
         symbolLabel.setText(currentSymbol);
         setCompanySummary("");
 
         suppressEvents = true;
-        timeFrameBox.setSelectedItem(TimeFrame.ONE_DAY); // every visit starts on the default
+        timeFrameBox.setSelectedItem(timeFrame == null ? TimeFrame.ONE_DAY : timeFrame);
         suppressEvents = false;
 
-        viewModel.setState(new ChartState()); // drop the previous stock's data first
+        viewModel.setState(new ChartState());   // drop the previous stock's data first
         lastState = viewModel.getState();
         render();
         load();
@@ -205,6 +226,10 @@ public class ChartView extends JPanel {
         toolbar.add(smaPeriod);
         toolbar.add(refreshButton);
 
+        if (!windowed) {
+            toolbar.add(popOutButton);
+        }
+
         JPanel section = new JPanel(new BorderLayout());
         section.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));   // the wireframe's graph box
         section.add(toolbar, BorderLayout.NORTH);
@@ -234,6 +259,23 @@ public class ChartView extends JPanel {
         return bar;
     }
 
+    public void setPopOutAction(PopOutAction action) {
+        this.popOutAction = action;
+        popOutButton.setVisible(!windowed && action != null);
+    }
+
+    private void popOut() {
+        if (popOutAction != null && currentSymbol != null) {
+            popOutAction.open(currentSymbol, currentName,
+                    (TimeFrame) timeFrameBox.getSelectedItem());
+        }
+    }
+
+    /** Forget the chart. Called when a pop-out window is closed. */
+    public void close() {
+        controller.exit();
+    }
+
     /* A panel that is as wide as the scroll pane (so there is never a horizontal scrollbar),
        and stretches to the window's height when there is spare room, scrolling only when there isn't. */
     private static class ScrollablePanel extends JPanel implements Scrollable {
@@ -260,12 +302,12 @@ public class ChartView extends JPanel {
 
     // ---------- actions ----------
 
-    /** Leaving the page: forget the active chart then leave. */
+    /** Hand over to the navigator. The chart stays open: News opens its own window. */
     private void leave(Page page, String symbol) {
-        controller.exit();
-        navigator.navigateTo(page, symbol);
+        if (page != null) {
+            navigator.navigateTo(page, symbol);
+        }
     }
-
     private void load() {
         if (currentSymbol == null) {
             return; // nothing opened yet
@@ -345,6 +387,7 @@ public class ChartView extends JPanel {
             renderer.setDrawVolume(false);
             renderer.setUpPaint(UP);
             renderer.setDownPaint(DOWN);
+            renderer.setMaxCandleWidthInMilliseconds(smallestGapMillis(rows));
         }
 
         // Indicator lines, drawn as a second dataset on the same axes
@@ -425,7 +468,7 @@ public class ChartView extends JPanel {
         return new TimeSeriesCollection(closes);
     }
 
-    // Helper
+    // Helpers
     public static Page toPage(AppScreen screen) {
         switch (screen) {
             case PORTFOLIO: return Page.PORTFOLIO;
@@ -435,5 +478,24 @@ public class ChartView extends JPanel {
             case MANAGE:    return Page.MANAGE;
             default:        return null;
         }
+    }
+
+    private static double smallestGapMillis(List<CandleRow> rows) {
+        long smallest = Long.MAX_VALUE;
+        for (int i = 1; i < rows.size(); i++) {
+            long gap = rows.get(i).getTimestamp() - rows.get(i - 1).getTimestamp();
+            if (gap > 0 && gap < smallest) {
+                smallest = gap;
+            }
+        }
+        return smallest == Long.MAX_VALUE ? 60_000.0 : smallest * 1000.0;   // timestamps are seconds
+    }
+
+    public interface PopOutAction {
+        void open(String symbol, String companyName, TimeFrame timeFrame);
+    }
+
+    public static ChartView windowed(ChartController controller, ChartViewModel viewModel) {
+        return new ChartView(controller, viewModel, (page, symbol) -> { }, true);
     }
 }
