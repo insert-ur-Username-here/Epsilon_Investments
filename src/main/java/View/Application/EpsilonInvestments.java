@@ -8,6 +8,7 @@ import ApplicationBusinessRules.DataAccessInterface.MarketDataGateway;
 import ApplicationBusinessRules.DataAccessInterface.StockDataAccessInterface;
 import ApplicationBusinessRules.DeletePortfolio.DeletePortfolioInteractor;
 import ApplicationBusinessRules.OutputBoundary.ExecuteOrderOutputBoundary;
+import ApplicationBusinessRules.UpdatePortfolioCash.CashOperation;
 import ApplicationBusinessRules.UpdatePortfolioCash.UpdatePortfolioCashInteractor;
 import ApplicationBusinessRules.UseCaseInteractor.ExecuteOrderUseCase;
 
@@ -266,15 +267,17 @@ public class EpsilonInvestments {
                 currentPortfolio
         );
 
+        UpdateCashView cashView =
+                new UpdateCashView(cashController, cashViewModel);
+
         PortfolioStatsView statsView = new PortfolioStatsView(
                 appNavigator,
                 statsController,
                 statsViewModel,
-                currentPortfolio
+                currentPortfolio,
+                cashView
         );
-
-        UpdateCashView cashView =
-                new UpdateCashView(cashController, cashViewModel);
+        
 
         // --------------------------------------------------
         // Account Actions
@@ -288,7 +291,8 @@ public class EpsilonInvestments {
                                 accountView,
                                 portfolioStorage,
                                 currentPortfolio.get()
-                        )
+                        ),
+                        CashOperation.DEPOSIT
                 ),
                 () -> exposureView.draw(myFrame),
                 () -> statsView.draw(myFrame)

@@ -1,5 +1,6 @@
 package FrameworksAndDrivers.View;
 
+import ApplicationBusinessRules.UpdatePortfolioCash.CashOperation;
 import InterfaceAdapter.Controller.UpdateCashController;
 import InterfaceAdapter.ViewModel.UpdateCashState;
 import InterfaceAdapter.ViewModel.UpdateCashViewModel;
@@ -28,7 +29,10 @@ public class UpdateCashView {
     /**
      * onSuccess runs after a successful deposit, so the caller can refresh its numbers.
      */
-    public void show(Component parent, UUID portfolioId, Runnable onSuccess) {
+    public void show(Component parent, UUID portfolioId, Runnable onSuccess, CashOperation operation) {
+        String action = operation == CashOperation.DEPOSIT
+                ? "Deposit"
+                : "Withdraw";
         if (portfolioId == null) {
             JOptionPane.showMessageDialog(parent, "No portfolio selected.",
                     "Add Cash", JOptionPane.ERROR_MESSAGE);
@@ -37,10 +41,10 @@ public class UpdateCashView {
 
         JTextField amountField = new JTextField("0.00", 12);
         JPanel panel = new JPanel(new GridLayout(1, 2, 10, 10));
-        panel.add(new JLabel("Amount to add ($):"));
+        panel.add(new JLabel("Amount to " + action.toLowerCase() + " ($):"));
         panel.add(amountField);
 
-        int result = JOptionPane.showConfirmDialog(parent, panel, "Add Cash",
+        int result = JOptionPane.showConfirmDialog(parent, panel, action + " Cash",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result != JOptionPane.OK_OPTION) {
             return;
@@ -55,7 +59,11 @@ public class UpdateCashView {
             return;
         }
 
-        controller.addCash(portfolioId, amount);
+        if (operation == CashOperation.DEPOSIT) {
+            controller.addCash(portfolioId, amount);
+        } else {
+            controller.withdrawCash(portfolioId, amount);
+        }
 
         UpdateCashState state = viewModel.getState();
         if (state.isSuccess()) {

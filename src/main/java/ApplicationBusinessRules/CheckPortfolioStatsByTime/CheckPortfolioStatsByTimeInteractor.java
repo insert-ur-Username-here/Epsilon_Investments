@@ -1,12 +1,15 @@
 package ApplicationBusinessRules.CheckPortfolioStatsByTime;
 
 import ApplicationBusinessRules.PortfolioDataAccessInterface;
+import Entities.CashTransaction;
 import Entities.Portfolio;
 import Entities.PortfolioSnapshot;
+import Entities.Transaction;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 public class CheckPortfolioStatsByTimeInteractor implements CheckPortfolioStatsByTimeInputBoundary {
@@ -38,53 +41,104 @@ public class CheckPortfolioStatsByTimeInteractor implements CheckPortfolioStatsB
                     .orElseThrow(() -> new IllegalArgumentException(
                             "Portfolio not found: " + portfolioId));
 
-            NavigableMap<LocalDate, PortfolioSnapshot> all = portfolio.getDailySnapshots();
-            if (all.isEmpty()) {
-                throw new IllegalArgumentException("This portfolio has no history yet.");
-            }
-
-            // Range ends at the latest snapshot and reaches back from there
-            LocalDate endDate = all.lastKey();
-            LocalDate target = range.startFor(endDate);
-
-            // Baseline = last snapshot on or before the target, else the earliest we have
-            LocalDate startDate = all.floorKey(target);
-            if (startDate == null) {
-                startDate = all.firstKey();
-            }
+            NavigableMap<LocalDate, PortfolioSnapshot> all =
+                    portfolio.getDailySnapshots();
 
             List<LocalDate> dates = new ArrayList<>();
             List<BigDecimal> values = new ArrayList<>();
-            BigDecimal profitLoss = BigDecimal.ZERO;
-            PortfolioSnapshot previous = null;
 
-            for (Map.Entry<LocalDate, PortfolioSnapshot> entry
-                    : all.subMap(startDate, true, endDate, true).entrySet()) {
-                PortfolioSnapshot snapshot = entry.getValue();
-                dates.add(entry.getKey());
-                values.add(snapshot.getPortfolioValue());
-                if (previous != null) {
-                    // Deposits and withdrawals are stripped out by the entity
-                    profitLoss = profitLoss.add(snapshot.getDailyProfitLoss(previous));
+            BigDecimal profitLoss = BigDecimal.ZERO;
+            BigDecimal startValue = BigDecimal.ZERO;
+            BigDecimal endValue = BigDecimal.ZERO;
+            BigDecimal percentReturn = BigDecimal.ZERO;
+
+            LocalDate startDate = null;
+            LocalDate endDate = null;
+
+            if (!all.isEmpty()) {
+
+                endDate = all.lastKey();
+                LocalDate target = range.startFor(endDate);
+
+                startDate = all.floorKey(target);
+
+                if (startDate == null) {
+                    startDate = all.firstKey();
                 }
-                previous = snapshot;
+
+                PortfolioSnapshot previous = null;
+
+                for (Map.Entry<LocalDate, PortfolioSnapshot> entry
+                        : all.subMap(startDate, true, endDate, true).entrySet()) {
+
+                    PortfolioSnapshot snapshot = entry.getValue();
+
+                    dates.add(entry.getKey());
+                    values.add(snapshot.getPortfolioValue());
+
+                    if (previous != null) {
+                        profitLoss = profitLoss.add(
+                                snapshot.getDailyProfitLoss(previous)
+                        );
+                    }
+
+                    previous = snapshot;
+                }
+
+                startValue = values.get(0);
+                endValue = values.get(values.size() - 1);
+
+                percentReturn = startValue.signum() > 0
+                        ? profitLoss.divide(startValue, MathContext.DECIMAL128)
+                          .multiply(HUNDRED)
+                        : BigDecimal.ZERO;
             }
 
-            BigDecimal startValue = values.get(0);
-            BigDecimal endValue = values.get(values.size() - 1);
-            BigDecimal percentReturn = startValue.signum() > 0
-                    ? profitLoss.divide(startValue, MathContext.DECIMAL128).multiply(HUNDRED)
-                    : BigDecimal.ZERO;
-
-            outputBoundary.prepareSuccessView(new CheckPortfolioStatsByTimeOutputData(
-                    portfolio.getPortfolioName(), range,
-                    startDate, endDate,
-                    startValue, endValue,
-                    profitLoss, percentReturn,
-                    dates, values
-            ));
+            outputBoundary.prepareSuccessView(
+                    new CheckPortfolioStatsByTimeOutputData(
+                            portfolio.getPortfolioName(),
+                            range,
+                            startDate,
+                            endDate,
+                            startValue,
+                            endValue,
+                            profitLoss,
+                            percentReturn,
+                            dates,
+                            values,
+                            portfolio.getCashBalance(),
+                            buildHistory(portfolio)
+                    )
+            );
         } catch (IllegalArgumentException | NullPointerException e) {
             outputBoundary.prepareFailView(e.getMessage());
         }
+    }
+    private List<HistoryEntry> buildHistory(Portfolio portfolio) {
+        List<HistoryEntry> entries = new ArrayList<>();
+
+        for (Transaction transaction : portfolio.getTransactions()) {
+            entries.add(new HistoryEntry(
+                    transaction.getExecutedAt().toString(),
+                    transaction.getBuyOrSell() + " "
+                            + transaction.getFilledQuantity() + " "
+                            + transaction.getCompany(),
+                    transaction.getCashFlow().toString()
+            ));
+        }
+
+        for (CashTransaction transaction : portfolio.getCashTransactions()) {
+            entries.add(new HistoryEntry(
+                    transaction.getExecutedAt().toString(),
+                    transaction.getType().toString(),
+                    transaction.getAmount().toString()
+            ));
+        }
+
+        entries.sort(Comparator.comparing(
+                entry -> LocalDateTime.parse(entry.getDate())
+        ));
+
+        return entries;
     }
 }

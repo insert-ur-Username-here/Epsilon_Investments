@@ -9,6 +9,7 @@
     "orders": [],
     "transactions": [],
     "dailySnapshots": {},
+    "cashTransactions": [],
     "externalCashFlowSinceLastSnapshot": 0
   },
   {
@@ -21,6 +22,7 @@
     "orders": [],
     "transactions": [],
     "dailySnapshots": {},
+    "cashTransactions": [],
     "externalCashFlowSinceLastSnapshot": 0
   },
   {
@@ -33,6 +35,7 @@
     "orders": [],
     "transactions": [],
     "dailySnapshots": {},
+    "cashTransactions": [],
     "externalCashFlowSinceLastSnapshot": 0
   }
 ]
