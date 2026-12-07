@@ -184,3 +184,5 @@ Run file Main.java
 ## Notes
 Due to the limitations of free APIs, the functionality may be a little jank (ie. no intraday results), however data will
 be accurate and up-to-date to the best of our ability
+
+The API Key must be installed in the environment variables to run the program. 
