@@ -8,17 +8,20 @@ public class UpdatePortfolioCashOutputData {
     private final BigDecimal amountAdded;
     private final BigDecimal newCashBalance;
     private final BigDecimal newPortfolioValue;
+    private final CashOperation operation;
 
     public UpdatePortfolioCashOutputData(
             String portfolioName,
             BigDecimal amountAdded,
             BigDecimal newCashBalance,
-            BigDecimal newPortfolioValue
+            BigDecimal newPortfolioValue,
+            CashOperation operation
     ) {
         this.portfolioName = portfolioName;
         this.amountAdded = amountAdded;
         this.newCashBalance = newCashBalance;
         this.newPortfolioValue = newPortfolioValue;
+        this.operation = operation;
     }
 
     // Getters
@@ -37,4 +40,6 @@ public class UpdatePortfolioCashOutputData {
     public BigDecimal getNewPortfolioValue() {
         return newPortfolioValue;
     }
+
+    public CashOperation getOperation() {return operation;}
 }

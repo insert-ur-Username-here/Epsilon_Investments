@@ -18,6 +18,7 @@ public class Portfolio {
     private final List<Order> orders; // orders in portfolio
     private final List<Transaction> transactions; // Transaction history
     private final NavigableMap<LocalDate, PortfolioSnapshot> dailySnapshots; //history
+    private List<CashTransaction> cashTransactions = new ArrayList<>();
     private BigDecimal externalCashFlowSinceLastSnapshot = BigDecimal.ZERO;
 
     // Constructors
@@ -52,6 +53,7 @@ public class Portfolio {
         this.positions = new HashMap<>();
         this.orders = new ArrayList<>();
         this.transactions = new ArrayList<>();
+        this.cashTransactions = new ArrayList<>();
         this.dailySnapshots = new TreeMap<>();
     }
 
@@ -62,12 +64,12 @@ public class Portfolio {
         this.dateCreated = other.dateCreated;
         this.cashBalance = other.cashBalance;
         this.portfolioValue = other.portfolioValue;
-        this.externalCashFlowSinceLastSnapshot = other.externalCashFlowSinceLastSnapshot;
 
         this.positions = new HashMap<>(other.positions);
         this.orders = new ArrayList<>(other.orders);
         this.transactions = new ArrayList<>(other.transactions);
         this.dailySnapshots = new TreeMap<>(other.dailySnapshots);
+        this.cashTransactions = new ArrayList<>(other.getCashTransactions());
         this.externalCashFlowSinceLastSnapshot = other.externalCashFlowSinceLastSnapshot;
     }
 
@@ -76,6 +78,26 @@ public class Portfolio {
     }
 
     // Getters
+
+    public List<CashTransaction> getCashTransactions() {
+        if (cashTransactions == null) {
+            cashTransactions = new ArrayList<>();
+        }
+
+        return Collections.unmodifiableList(
+                new ArrayList<>(cashTransactions)
+        );
+    }
+
+    public void addCashTransaction(CashTransaction transaction) {
+        Objects.requireNonNull(transaction, "Cash transaction cannot be null.");
+
+        if (cashTransactions == null) {
+            cashTransactions = new ArrayList<>();
+        }
+
+        cashTransactions.add(transaction);
+    }
 
     public UUID getPortfolioId() {
         /*
@@ -225,10 +247,16 @@ public class Portfolio {
         Add cash to portfolio by amount
          */
         validatePositiveAmount(amount);
-        this.cashBalance = this.cashBalance.add(amount);
-        this.portfolioValue = this.portfolioValue.add(amount);
-        this.externalCashFlowSinceLastSnapshot =
-                this.externalCashFlowSinceLastSnapshot.add(amount);
+
+        cashBalance = cashBalance.add(amount);
+        portfolioValue = portfolioValue.add(amount);
+
+        externalCashFlowSinceLastSnapshot =
+                externalCashFlowSinceLastSnapshot.add(amount);
+
+        addCashTransaction(
+                new CashTransaction(CashTransactionType.DEPOSIT, amount)
+        );
     }
 
     public void withdrawCash(BigDecimal amount) {
@@ -236,15 +264,20 @@ public class Portfolio {
         Withdraw cash from portfolio by amount
         */
         validatePositiveAmount(amount);
-        if (this.cashBalance.compareTo(amount) < 0) {
-            throw new IllegalArgumentException(
-                    "Insufficient cash balance."
-            );
+
+        if (cashBalance.compareTo(amount) < 0) {
+            throw new IllegalArgumentException("Insufficient cash balance.");
         }
-        this.cashBalance = this.cashBalance.subtract(amount);
-        this.portfolioValue = this.portfolioValue.subtract(amount);
-        this.externalCashFlowSinceLastSnapshot =
-                this.externalCashFlowSinceLastSnapshot.subtract(amount);
+
+        cashBalance = cashBalance.subtract(amount);
+        portfolioValue = portfolioValue.subtract(amount);
+
+        externalCashFlowSinceLastSnapshot =
+                externalCashFlowSinceLastSnapshot.subtract(amount);
+
+        addCashTransaction(
+                new CashTransaction(CashTransactionType.WITHDRAWAL, amount)
+        );
     }
 
     // TODO: Add orders and positions to transaction history the moment they are created and stuff

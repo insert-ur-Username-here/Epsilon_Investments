@@ -1,5 +1,7 @@
 package InterfaceAdapter.ViewModel;
 
+import ApplicationBusinessRules.CheckPortfolioStatsByTime.HistoryEntry;
+import Entities.CashTransaction;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +19,9 @@ public class PortfolioStatsState {
     private List<LocalDate> dates = new ArrayList<>();
     private List<Double> values = new ArrayList<>();   // same length as dates
     private String errorMessage = "";
+    private String cashBalanceText = "$0.00";
+    private List<HistoryEntry> transactions = new ArrayList<>();
+    private List<CashTransaction> cashTransactions = new ArrayList<>();
 
     public String getPortfolioName() {
         return portfolioName;
@@ -104,5 +109,29 @@ public class PortfolioStatsState {
 
     public void setErrorMessage(String v) {
         this.errorMessage = v;
+    }
+
+    public String getCashBalanceText() {
+        return cashBalanceText;
+    }
+
+    public void setCashBalanceText(String cashBalanceText) {
+        this.cashBalanceText = cashBalanceText;
+    }
+
+    public List<HistoryEntry> getTransactions() {
+        return transactions;
+    }
+
+    public void setTransactions(List<HistoryEntry> transactions) {
+        this.transactions = new ArrayList<>(transactions);
+    }
+
+    public List<CashTransaction> getCashTransactions() {
+        return cashTransactions;
+    }
+
+    public void setCashTransactions(List<CashTransaction> cashTransactions) {
+        this.cashTransactions = new ArrayList<>(cashTransactions);
     }
 }
